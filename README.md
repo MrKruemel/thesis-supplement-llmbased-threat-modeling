@@ -29,6 +29,10 @@ This repository contains the reference data and experimental results from a mast
 │   ├── llm_history/       # Complete LLM interaction history
 │   └── usage/             # Token usage and cost metrics
 │
+├── review_loop_data/      # Review loop experiment data
+│   ├── *_model.json       # Refined threat models after review loop
+│   └── log/               # LLM interaction logs per model
+│
 ├── report_template/       # LaTeX templates for regulatory reports
 │   ├── regulatory_report.tex
 │   └── regulatory_report_wrapper.tex
@@ -48,6 +52,12 @@ Each model directory contains:
 - **api_calls/** – Aggregated API activity data from OpenRouter
 - **llm_history/** – Complete interaction logs (JSON, CSV, TXT formats)
 - **usage/** – Detailed token consumption and cost breakdowns
+
+### Review Loop Data (`review_loop_data/`)
+- Threat models refined through an iterative LLM-based review loop
+- `*_model.json` – Refined threat model outputs after the review process
+- **log/** – Complete LLM interaction histories for each review loop run (one JSON file per model)
+- Covers the same set of models as in `final_models/` (GPT-4o Mini, GPT-5.1, GPT-OSS 20B/120B, Gemini 2.5 Pro, Claude 4.5 Sonnet, Llama 3.3 70B, Phi-3.5 Mini, Qwen 2.5 72B)
 
 ### Report Templates (`report_template/`)
 - LaTeX templates used for generating regulatory compliance reports
