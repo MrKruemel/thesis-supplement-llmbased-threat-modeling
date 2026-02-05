@@ -1,0 +1,280 @@
+% =============================================================================
+% Regulatory Report Test Wrapper (Standalone Compile)
+% =============================================================================
+%
+% PURPOSE:
+% This file serves as a standalone wrapper to compile and test the regulatory
+% threat model report locally. It provides all necessary LaTeX packages.
+%
+% USAGE:
+% 1) Export the regulatory report from Application as ZIP to get:
+%    - <project>_regulatory_report.tex  (the generated report content)
+%    - regulatory_references.bib        (bibliography file)
+%    - figures/                         (optional images)
+%
+% 2) Place this file in the same folder as the exported files.
+%
+% 3) Update the \input{} filename below to match your exported file.
+%
+% 4) Compile using one of these methods:
+%    - pdflatex -> biber -> pdflatex -> pdflatex
+%    - latexmk -pdf regulatory_report_test.tex
+%    - tectonic regulatory_report_test.tex
+%
+% =============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% Encoding and Language
+% -----------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}  % Recommended for biblatex with babel
+
+% -----------------------------------------------------------------------------
+% Page Layout
+% -----------------------------------------------------------------------------
+\usepackage[
+    top=3cm,
+    bottom=3cm,
+    left=2.5cm,
+    right=2.5cm,
+    headheight=15pt
+]{geometry}
+
+% -----------------------------------------------------------------------------
+% Header and Footer
+% -----------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% Define header/footer style
+\pagestyle{fancy}
+\fancyhf{} % Clear all headers and footers
+
+% Header
+\fancyhead[L]{\small\textsc{Cybersecurity Threat Model Report}}
+\fancyhead[R]{\small\textsc{Regulatory Submission Document}}
+
+% Footer
+\fancyfoot[L]{\small\textit{Draft for Review}}
+\fancyfoot[C]{\small Document Version 1.0}
+\fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+
+% Header/footer lines
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Plain page style (for first page, TOC, etc.)
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[L]{\small\textit{Draft for Review}}
+    \fancyfoot[C]{\small Document Version 1.0}
+    \fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% -----------------------------------------------------------------------------
+% Graphics
+% -----------------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}{./}}
+
+% -----------------------------------------------------------------------------
+% Tables
+% -----------------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+
+% -----------------------------------------------------------------------------
+% Colors
+% -----------------------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{darkgreen}{RGB}{0,102,51}
+
+% -----------------------------------------------------------------------------
+% Hyperlinks
+% -----------------------------------------------------------------------------
+\usepackage[
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue,
+    pdfborder={0 0 0}
+]{hyperref}
+
+% PDF metadata
+\hypersetup{
+    pdftitle={Cybersecurity Threat Model Report},
+    pdfauthor={Application Threat Modeling Tool},
+    pdfsubject={Regulatory Submission Document},
+    pdfkeywords={threat model, cybersecurity, medical device, FDA, IEC 62304, ISO 14971}
+}
+
+% -----------------------------------------------------------------------------
+% Bibliography
+% -----------------------------------------------------------------------------
+\usepackage[
+    style=numeric,
+    sorting=none,
+    backend=biber,
+    maxnames=3,
+    minnames=1
+]{biblatex}
+\addbibresource{regulatory_references.bib}
+
+% -----------------------------------------------------------------------------
+% Title Page Customization
+% -----------------------------------------------------------------------------
+\usepackage{titling}
+
+\pretitle{\begin{center}\LARGE\bfseries}
+\posttitle{\par\end{center}\vskip 0.5em}
+\preauthor{\begin{center}\large}
+\postauthor{\par\end{center}}
+\predate{\begin{center}\large}
+\postdate{\par\end{center}}
+
+% -----------------------------------------------------------------------------
+% Document Metadata
+% -----------------------------------------------------------------------------
+\title{%
+    \vspace{-1cm}
+    \hrule height 1pt
+    \vspace{0.5cm}
+    Cybersecurity Threat Model Report\\[0.3em]
+    \large Regulatory Submission Document\\[0.3em]
+    \normalsize Compliant with IEC 62304, ISO 14971, FDA Premarket Guidance
+    \vspace{0.5cm}
+    \hrule height 1pt
+}
+\author{%
+    Generated by Threat Modeling Tool\\[0.5em]
+    \small\textit{This document requires formal review before regulatory submission}
+}
+\date{\today}
+
+% =============================================================================
+\begin{document}
+% =============================================================================
+
+% Title page
+\maketitle
+\thispagestyle{plain}
+
+% Document control box
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+\centering
+\textbf{DOCUMENT CONTROL}\\[0.5em]
+\begin{tabular}{@{}ll@{}}
+\textbf{Status:} & Draft -- Pending Review \\
+\textbf{Classification:} & Confidential \\
+\textbf{Version:} & 1.0 \\
+\end{tabular}
+}}
+\end{center}
+
+\vspace{1cm}
+
+\begin{abstract}
+\noindent
+This document presents a comprehensive cybersecurity threat model for a medical device system,
+conducted in accordance with international regulatory standards including IEC 62304 (Medical
+device software lifecycle processes), ISO 14971 (Application of risk management to medical
+devices), and FDA guidance on cybersecurity in medical devices. The threat model employs
+STRIDE methodology for systematic threat identification and CVSS v4.0 for risk quantification,
+with specific consideration of patient safety impacts as required for medical device
+regulatory submissions.
+\end{abstract}
+
+\newpage
+
+% Table of contents
+\tableofcontents
+\newpage
+
+% List of tables and figures
+\listoftables
+\listoffigures
+\newpage
+
+% -----------------------------------------------------------------------------
+% IMPORTANT: Update the filename below to match your exported report
+% -----------------------------------------------------------------------------
+% The exported file will be named: <project_name>_regulatory_report.tex
+% Example: if your project is "MyMedicalDevice", the file will be:
+%          MyMedicalDevice_regulatory_report.tex
+%
+% Uncomment and modify the line below:
+% \input{MyProject_regulatory_report.tex}
+
+% Uncomment ONE of the following lines and update the filename:
+% \input{YourProject_regulatory_report.tex}
+
+\section{Test Document Placeholder}
+
+\textit{This is a placeholder section. To include your actual regulatory report:}
+
+\begin{enumerate}
+    \item Export a regulatory report from Application (ZIP format recommended)
+    \item Extract the \texttt{*\_regulatory\_report.tex} file to this directory
+    \item Edit this file and uncomment the \texttt{\textbackslash input\{\}} line above
+    \item Update the filename to match your exported file
+    \item Recompile with: \texttt{pdflatex -> biber -> pdflatex -> pdflatex}
+\end{enumerate}
+
+\subsection{Expected File Structure}
+
+After export, your directory should contain:
+\begin{verbatim}
+regulatory_report_test.tex       (this file)
+YourProject_regulatory_report.tex (exported content)
+regulatory_references.bib        (bibliography)
+figures/                         (images, if any)
+\end{verbatim}
+
+% -----------------------------------------------------------------------------
+% Bibliography
+% -----------------------------------------------------------------------------
+\newpage
+\printbibliography[title={References}]
+
+% -----------------------------------------------------------------------------
+% Document End Matter
+% -----------------------------------------------------------------------------
+\newpage
+\section*{Document Approval}
+\addcontentsline{toc}{section}{Document Approval}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}p{4cm}p{4cm}p{3cm}p{3cm}@{}}
+\toprule
+\textbf{Role} & \textbf{Name} & \textbf{Date} & \textbf{Signature} \\
+\midrule
+Prepared By & & & \\[1cm]
+Technical Review & & & \\[1cm]
+Quality Review & & & \\[1cm]
+Approved By & & & \\[1cm]
+\bottomrule
+\end{tabular}
+\caption{Document approval signatures}
+\end{table}
+
+\vfill
+
+\begin{center}
+\rule{0.8\textwidth}{0.4pt}\\[0.5em]
+\small\textit{End of Document}\\
+\small Generated by Threat Modeling Tool\\
+\end{center}
+
+% =============================================================================
+\end{document}
+% =============================================================================

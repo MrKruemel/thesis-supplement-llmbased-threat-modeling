@@ -1,0 +1,2654 @@
+{
+  "components": [
+    {
+      "id": "ui_touch",
+      "name": "Touchscreen Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "User interface for clinicians to adjust settings and read alarms.",
+      "assets": [
+        "asset_vent_cmds",
+        "asset_fw",
+        "asset_keys"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 1765,
+        "y": 0
+      }
+    },
+    {
+      "id": "cpu_main",
+      "name": "Main Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Executes ventilation logic and processes commands from the UI and sensors.",
+      "assets": [
+        "asset_sensordata",
+        "asset_config"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 770,
+        "y": -150
+      }
+    },
+    {
+      "id": "mcu_sensor",
+      "name": "Sensor Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Collects and validates sensor measurements for airflow and pressure.",
+      "assets": [
+        "asset_sensordata"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 920,
+        "y": -150
+      }
+    },
+    {
+      "id": "mcu_actuator",
+      "name": "Actuator Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Controls valves and fan based on commands from the main controller.",
+      "assets": [
+        "asset_fw"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 1070,
+        "y": -150
+      }
+    },
+    {
+      "id": "gw_net",
+      "name": "Network Communication Gateway",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles communication with the hospital network and remote services.",
+      "assets": [
+        "asset_keys",
+        "asset_fw"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": -150,
+        "y": -75
+      }
+    },
+    {
+      "id": "store_logs",
+      "name": "Log Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores internal logs for auditing and troubleshooting.",
+      "assets": [
+        "asset_patientdata",
+        "asset_fw"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 845,
+        "y": 780
+      }
+    },
+    {
+      "id": "store_cfg",
+      "name": "Configuration Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores configuration settings including ventilation modes and alarm thresholds.",
+      "assets": [
+        "asset_config",
+        "asset_fw"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 770,
+        "y": 0
+      }
+    },
+    {
+      "id": "store_fw",
+      "name": "Firmware Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Holds signed firmware images and signatures for integrity checks.",
+      "assets": [
+        "asset_fw",
+        "asset_keys"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 920,
+        "y": 0
+      }
+    },
+    {
+      "id": "port_usb",
+      "name": "USB Maintenance Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Physical interface for local firmware updates and log extraction.",
+      "assets": [
+        "asset_fw",
+        "asset_keys"
+      ],
+      "trustLevel": "Low",
+      "position": {
+        "x": -75,
+        "y": 780
+      }
+    },
+    {
+      "id": "port_rs232",
+      "name": "RS-232 Service Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Legacy interface for maintenance console access under controlled procedures.",
+      "assets": [
+        "asset_fw",
+        "asset_keys"
+      ],
+      "trustLevel": "Low",
+      "position": {
+        "x": 75,
+        "y": 780
+      }
+    },
+    {
+      "id": "wlan_chip",
+      "name": "WLAN Communication Module",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Provides wireless connectivity for telemetry data.",
+      "assets": [
+        "asset_fw",
+        "asset_keys"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 0,
+        "y": -75
+      }
+    },
+    {
+      "id": "lan_iface",
+      "name": "Ethernet Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Wired network interface for communication with the hospital LAN.",
+      "assets": [
+        "asset_fw",
+        "asset_keys"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 150,
+        "y": -75
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_vent_cmds",
+      "name": "Ventilation Command Channel",
+      "description": "Command channel for ventilation parameters with high integrity and availability.",
+      "sensitivity": "High",
+      "endangeredByThreats": [],
+      "position": {
+        "x": 1915,
+        "y": 0
+      }
+    },
+    {
+      "id": "asset_sensordata",
+      "name": "Sensor Data",
+      "description": "Airway pressure, flow, and volume data with medium confidentiality and high integrity.",
+      "sensitivity": "Medium",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Firmware Update Tampering"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Action Traceability and Accountability"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Command/Control Delays"
+        }
+      ],
+      "position": {
+        "x": 1070,
+        "y": 0
+      }
+    },
+    {
+      "id": "asset_patientdata",
+      "name": "Patient Data",
+      "description": "PHI such as alarms and log excerpts with high confidentiality.",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Action Traceability and Accountability"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Log Data Exposure"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Tamper-Resistant Logging Mechanisms"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Regulatory and Quality Management Records"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Log Tampering"
+        }
+      ],
+      "position": {
+        "x": 995,
+        "y": 780
+      }
+    },
+    {
+      "id": "asset_fw",
+      "name": "Firmware Images",
+      "description": "Signed firmware packages stored in firmware storage with high integrity.",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Firmware Update Tampering"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Resource Exhaustion Attack on Network Gateway"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Spoofing of Network Communication Gateway"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "PHI Exposure via Network Communication Gateway"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Action Traceability and Accountability"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Wireless Communication Jamming"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Log Data Exposure"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of Firmware Update Signer"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Tamper-Resistant Logging Mechanisms"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "OTA Update Delivery Bottleneck"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Configuration Tampering"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Spoofing of API Client"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Telemetry Data Exposure via Wireless Communication"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Regulatory and Quality Management Records"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Log Tampering"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of Wireless Communication Module"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Command/Control Delays"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Configuration Data Exposure"
+        }
+      ],
+      "position": {
+        "x": -150,
+        "y": 75
+      }
+    },
+    {
+      "id": "asset_keys",
+      "name": "Device Certificates",
+      "description": "Certificates used by the gateway for TLS communication with high integrity and confidentiality.",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Resource Exhaustion Attack on Network Gateway"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Action Traceability and Accountability"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "PHI Exposure via Network Communication Gateway"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Spoofing of Network Communication Gateway"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of Firmware Update Signer"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Tamper-Resistant Logging Mechanisms"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Wireless Communication Jamming"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "OTA Update Delivery Bottleneck"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Spoofing of API Client"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Telemetry Data Exposure via Wireless Communication"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Regulatory and Quality Management Records"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of Wireless Communication Module"
+        }
+      ],
+      "position": {
+        "x": 0,
+        "y": 75
+      }
+    },
+    {
+      "id": "asset_config",
+      "name": "Configuration Data",
+      "description": "Ventilation modes and alarm thresholds stored in configuration store with high integrity.",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Firmware Update Tampering"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Action Traceability and Accountability"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Configuration Tampering"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Command/Control Delays"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Configuration Data Exposure"
+        }
+      ],
+      "position": {
+        "x": 770,
+        "y": 150
+      }
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "f1",
+      "source": "nurse",
+      "destination": "ui_touch",
+      "description": "User input for ventilation parameters; local direct interaction.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f2",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "Parameter updates sent to the main controller; internal protocol over SPI.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f3",
+      "source": "mcu_sensor",
+      "destination": "cpu_main",
+      "description": "Validated sensor measurements sent to the main controller; internal bus I2C.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f4",
+      "source": "cpu_main",
+      "destination": "mcu_actuator",
+      "description": "Control commands sent to the actuator controller; internal bus CAN.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f5",
+      "source": "cpu_main",
+      "destination": "gw_net",
+      "description": "Telemetry export sent to the network gateway; IEEE 11073 SDC over TCP.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f6",
+      "source": "gw_net",
+      "destination": "hospital_it",
+      "description": "Telemetry and logs sent to hospital IT; secured with TLS 1.3.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f7",
+      "source": "vendor_service",
+      "destination": "gw_net",
+      "description": "Remote maintenance access via VPN with certificate-based authentication.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f8",
+      "source": "cpu_main",
+      "destination": "store_cfg",
+      "description": "Load/store configuration settings; internal flash storage.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f9",
+      "source": "cpu_main",
+      "destination": "store_logs",
+      "description": "Write logs to the internal log storage; rotating buffer.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f10",
+      "source": "port_usb",
+      "destination": "cpu_main",
+      "description": "Local firmware update package sent to the main controller; signed for integrity.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f11",
+      "source": "port_rs232",
+      "destination": "cpu_main",
+      "description": "Legacy service console access for maintenance; authenticated workflow.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f12",
+      "source": "wlan_chip",
+      "destination": "gw_net",
+      "description": "WLAN connectivity for telemetry data; secured with WPA3-Enterprise.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f13",
+      "source": "lan_iface",
+      "destination": "gw_net",
+      "description": "Ethernet connectivity for network communication.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f14",
+      "source": "patient",
+      "destination": "mcu_sensor",
+      "description": "Physiological input such as airflow and pressure sent to the sensor controller.",
+      "dataClassification": "Internal"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "tb_clinical_lan",
+      "name": "Clinical LAN Boundary",
+      "description": "Boundary between the device and the hospital clinical network.",
+      "components": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ]
+    },
+    {
+      "id": "tb_device_core",
+      "name": "Device Core Boundary",
+      "description": "High-trust internal zone containing critical processing components.",
+      "components": [
+        "cpu_main",
+        "mcu_sensor",
+        "mcu_actuator",
+        "store_cfg",
+        "store_fw"
+      ]
+    },
+    {
+      "id": "tb_user_interaction",
+      "name": "User Interaction Boundary",
+      "description": "Zone for bedside interaction between users and the device.",
+      "components": [
+        "ui_touch",
+        "nurse",
+        "patient"
+      ]
+    },
+    {
+      "id": "tb_maintenance",
+      "name": "Maintenance Boundary",
+      "description": "Controlled access zone for maintenance activities with lower trust.",
+      "components": [
+        "port_usb",
+        "port_rs232",
+        "vendor_service"
+      ]
+    },
+    {
+      "id": "tb_logging",
+      "name": "Logging Boundary",
+      "description": "Zone for log storage and regulatory audit access, medium trust due to sensitive information.",
+      "components": [
+        "store_logs",
+        "regulatory_audit"
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "id": "TID-AI-001",
+      "name": "Spoofing of Network Communication Gateway",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the identity of the Network Communication Gateway, allowing them to intercept or manipulate telemetry data sent to the hospital IT system. This could lead to unauthorized access to sensitive patient data or incorrect ventilation commands being executed.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it involves low complexity and no privileges needed.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement mutual authentication for gateway communications (e.g., using TLS with client certificates).",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly update and rotate cryptographic keys used for authentication.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Spoofing of Firmware Update Signer",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the identity of the firmware update signer, allowing them to deliver malicious firmware updates to the device. This could compromise device integrity and patient safety.",
+      "affectedComponents": [
+        "store_fw",
+        "port_usb",
+        "port_rs232"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it involves low complexity and no privileges needed.",
+      "cwes": [
+        {
+          "id": "CWE-347",
+          "title": "Insufficient Verification of Data Authenticity"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strong code-signing practices and verify signatures before applying firmware updates.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware-based secure elements for storing signing keys.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Spoofing of API Client",
+      "category": "Spoofing",
+      "description": "An attacker could impersonate a legitimate API client to send unauthorized requests to the Network Communication Gateway, potentially leading to unauthorized access to sensitive patient data or manipulation of ventilation parameters.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it involves low complexity and no privileges needed.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This threat could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strong authentication mechanisms for API clients (e.g., OAuth 2.0).",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Conduct regular audits of API access logs to detect anomalies.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Spoofing of Wireless Communication Module",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the WLAN Communication Module to intercept or manipulate telemetry data sent wirelessly, potentially leading to unauthorized access to sensitive patient data.",
+      "affectedComponents": [
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it involves low complexity and no privileges needed.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This threat could compromise the integrity of patient data being transmitted, leading to potential misdiagnosis or inappropriate treatment.",
+      "mitigationProposals": [
+        {
+          "text": "Implement WPA3-Enterprise for secure wireless communications.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use strong encryption for all telemetry data transmitted over wireless channels.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-001",
+      "name": "Firmware Update Tampering",
+      "category": "Tampering",
+      "description": "An attacker could intercept and modify firmware updates during the over-the-air update process, leading to the installation of malicious firmware on the device. This could compromise device functionality and patient safety.",
+      "affectedComponents": [
+        "cpu_main",
+        "mcu_actuator"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it can lead to high impact on the integrity of the firmware.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised firmware can lead to device malfunction, impacting patient safety and potentially violating regulatory requirements.",
+      "mitigationProposals": [
+        {
+          "text": "Implement signed firmware updates with verification before installation",
+          "level": "leading",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use secure boot and a chain-of-trust for firmware",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Data-in-Transit Tampering",
+      "category": "Tampering",
+      "description": "An attacker could intercept and modify telemetry data during transmission between the device and the hospital network, potentially altering patient data or device commands.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely and can lead to serious impacts on the integrity of patient data.",
+      "cwes": [
+        {
+          "id": "CWE-345",
+          "title": "Insufficient Verification of Data Authenticity"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with telemetry data can lead to incorrect patient treatment decisions, posing significant risks to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Use TLS 1.3 for all data transmissions",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement mutual TLS for device and server authentication",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Configuration Tampering",
+      "category": "Tampering",
+      "description": "An attacker could modify configuration settings stored in the Configuration Store, affecting device operation parameters such as ventilation modes and alarm thresholds.",
+      "affectedComponents": [
+        "store_cfg"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely and can lead to critical impacts on the device's operational integrity.",
+      "cwes": [
+        {
+          "id": "CWE-20",
+          "title": "Improper Input Validation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement access controls and logging for configuration changes",
+          "level": "leading",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use strong authentication for accessing configuration settings",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Log Tampering",
+      "category": "Tampering",
+      "description": "An attacker could modify or delete logs stored in the Log Storage, hindering auditing and troubleshooting efforts.",
+      "affectedComponents": [
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:H/SA:N",
+        "baseScore": 7.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack can be executed remotely, but the impact on patient safety is minor compared to other threats.",
+      "cwes": [
+        {
+          "id": "CWE-117",
+          "title": "Improper Output Neutralization for Logs"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with logs can prevent detection of other malicious activities, leading to potential patient safety risks.",
+      "mitigationProposals": [
+        {
+          "text": "Implement write-once logging mechanisms",
+          "level": "leading",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly back up logs and monitor for unauthorized access",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-001",
+      "name": "Action Traceability and Accountability",
+      "category": "Repudiation",
+      "description": "Inadequate logging of clinical operations and maintenance activities may lead to disputes over actions taken on the device, as there may be insufficient evidence to verify who performed specific actions.",
+      "affectedComponents": [
+        "cpu_main",
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f2",
+        "f9",
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 6.9,
+        "exploitability": 3.9,
+        "severity": "Medium"
+      },
+      "cvssRationale": "The threat involves potential unauthorized actions that could impact patient safety, with low attack complexity and no required privileges.",
+      "cwes": [
+        {
+          "id": "CWE-922",
+          "title": "Insecure Storage of Sensitive Information"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Insufficient logging can lead to unaccountable actions, impacting patient safety and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement comprehensive logging for all critical operations, including timestamps and user identifiers.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Ensure logs are stored in a tamper-evident manner with cryptographic signatures.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Tamper-Resistant Logging Mechanisms",
+      "category": "Repudiation",
+      "description": "Lack of tamper-evident logging mechanisms may allow malicious actors to alter logs, leading to disputes over actions taken on the device.",
+      "affectedComponents": [
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f6",
+        "f9"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 6.9,
+        "exploitability": 3.9,
+        "severity": "Medium"
+      },
+      "cvssRationale": "The threat involves the potential for log manipulation, which could mislead investigations into device actions, impacting patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-1004",
+          "title": "Insecure Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with logs can lead to unaccountable actions, undermining trust in the device's operation and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Use cryptographic techniques to ensure log integrity and authenticity.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement secure time synchronization to prevent log discrepancies.",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Regulatory and Quality Management Records",
+      "category": "Repudiation",
+      "description": "Failure to maintain comprehensive audit trails for regulatory compliance can lead to disputes regarding access to Protected Health Information (PHI) and other sensitive data.",
+      "affectedComponents": [
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f6"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 6.9,
+        "exploitability": 3.9,
+        "severity": "Medium"
+      },
+      "cvssRationale": "The threat involves potential unauthorized access to sensitive information without adequate logging, leading to compliance issues.",
+      "cwes": [
+        {
+          "id": "CWE-922",
+          "title": "Insecure Storage of Sensitive Information"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Inadequate audit trails can result in regulatory fines and loss of trust from patients and stakeholders.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict access controls and logging for all access to PHI and sensitive data.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly review and audit access logs to ensure compliance with regulatory requirements.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-001",
+      "name": "PHI Exposure via Network Communication Gateway",
+      "category": "Information Disclosure",
+      "description": "The Network Communication Gateway handles communication with the hospital network and remote services. If not properly secured, it may expose sensitive patient data (PHI) during telemetry export or logs sent to hospital IT.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The exposure of sensitive data over the network can lead to serious consequences for patient privacy and regulatory compliance.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information to an Unauthorized Actor"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Exposure of PHI can lead to significant regulatory penalties and loss of patient trust.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strong encryption (TLS 1.3) for all data in transit",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Conduct regular security audits and penetration testing on the gateway",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Log Data Exposure",
+      "category": "Information Disclosure",
+      "description": "Internal logs stored in the Log Storage may contain sensitive patient data (PHI) and could be exposed if access controls are inadequate or if logs are improperly secured.",
+      "affectedComponents": [
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Logs containing sensitive information can be exploited if not properly protected, leading to serious privacy violations.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information to an Unauthorized Actor"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to logs can lead to exposure of PHI, impacting patient privacy and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict access controls and authentication for log access",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly audit log access and implement logging of access events",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Telemetry Data Exposure via Wireless Communication",
+      "category": "Information Disclosure",
+      "description": "The WLAN Communication Module transmits telemetry data wirelessly. If not properly secured, this data could be intercepted by unauthorized actors, leading to exposure of sensitive patient information.",
+      "affectedComponents": [
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Wireless communication can be susceptible to interception, leading to serious risks for patient data confidentiality.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information to an Unauthorized Actor"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised telemetry data can lead to unauthorized access to sensitive patient information, impacting patient safety and trust.",
+      "mitigationProposals": [
+        {
+          "text": "Ensure WPA3-Enterprise is implemented for wireless security",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use end-to-end encryption for telemetry data",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Configuration Data Exposure",
+      "category": "Information Disclosure",
+      "description": "Configuration settings stored in the Configuration Store may be exposed if access controls are not properly implemented, potentially allowing unauthorized changes to ventilation modes and alarm thresholds.",
+      "affectedComponents": [
+        "store_cfg"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Unauthorized access to configuration data can lead to critical changes in device operation, impacting patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information to an Unauthorized Actor"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Exposure of configuration data can lead to unauthorized modifications, impacting device functionality and patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement role-based access control for configuration data",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Encrypt configuration data both at rest and in transit",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-001",
+      "name": "Resource Exhaustion Attack on Network Gateway",
+      "category": "Denial of Service",
+      "description": "An attacker could flood the Network Communication Gateway with excessive API requests, leading to CPU and memory exhaustion. This could prevent the gateway from processing legitimate telemetry data and communication with hospital IT, potentially delaying critical patient data transmission.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack is straightforward (low complexity) and targets a critical component, potentially impacting patient safety by delaying data transmission.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Disruption of telemetry data transmission could lead to delayed responses to patient needs, impacting safety and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement rate limiting on API requests to the gateway.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Utilize circuit breakers to prevent resource exhaustion during attack scenarios.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Wireless Communication Jamming",
+      "category": "Denial of Service",
+      "description": "An attacker could use jamming techniques to disrupt the WLAN Communication Module, preventing the device from sending telemetry data. This could result in loss of critical patient data and alarms, impacting patient safety.",
+      "affectedComponents": [
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.8,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack is low complexity and targets a critical communication channel, leading to severe impacts on patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-770",
+          "title": "Allocation of Resources Without Limits"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Loss of telemetry data could prevent timely medical interventions, posing significant risks to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement frequency hopping and spread spectrum techniques to mitigate jamming risks.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy signal strength monitoring and alerting mechanisms for abnormal interference detection.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "OTA Update Delivery Bottleneck",
+      "category": "Denial of Service",
+      "description": "Over-the-air (OTA) firmware updates may become a bottleneck if multiple devices attempt to update simultaneously, leading to delays or failures in critical firmware updates. This could result in devices operating with outdated software, increasing vulnerability to attacks.",
+      "affectedComponents": [
+        "gw_net",
+        "store_fw"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The risk of delayed updates is significant, as it can leave devices vulnerable and unresponsive to critical issues.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Failure to apply timely updates could expose devices to known vulnerabilities, impacting patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement staggered update schedules to reduce simultaneous load on the update server.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Utilize a robust queuing mechanism for OTA updates to manage load effectively.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Command/Control Delays",
+      "category": "Denial of Service",
+      "description": "An attacker could exploit delays in command processing between the Main Controller and Actuator Controller, leading to delayed responses to critical ventilation commands. This could result in inadequate patient ventilation and serious health risks.",
+      "affectedComponents": [
+        "cpu_main",
+        "mcu_actuator"
+      ],
+      "affectedDataFlows": [
+        "f4"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.8,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Delays in command execution can critically affect patient safety, especially in emergency situations.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Delays in critical commands could lead to life-threatening situations for patients requiring immediate ventilation adjustments.",
+      "mitigationProposals": [
+        {
+          "text": "Optimize command processing algorithms to ensure timely execution.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement redundancy in command pathways to ensure reliability under load.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Images"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-001",
+      "name": "Insecure Maintenance Port Access",
+      "category": "Elevation of Privilege",
+      "description": "The USB Maintenance Port and RS-232 Service Port lack adequate access controls, allowing unauthorized users to perform firmware updates or access sensitive logs, potentially leading to unauthorized privilege escalation.",
+      "affectedComponents": [
+        "USB Maintenance Port",
+        "RS-232 Service Port"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f11"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring limited privileges to exploit the service ports, leading to high impact on confidentiality and integrity.",
+      "cwes": [
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to maintenance ports can lead to manipulation of device firmware or logs, posing a risk to patient safety and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strong authentication and access controls on maintenance ports",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly audit access logs for maintenance activities",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": []
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Insecure Configuration Store Access",
+      "category": "Elevation of Privilege",
+      "description": "Inadequate access controls on the Configuration Store may allow unauthorized users to modify critical configuration settings, leading to potential privilege escalation and misconfiguration of the device.",
+      "affectedComponents": [
+        "Configuration Store"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring limited privileges to exploit the configuration store, leading to high impact on confidentiality and integrity.",
+      "cwes": [
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized changes to configuration settings can lead to device malfunction or compromised patient safety, impacting regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement role-based access control for configuration management",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Encrypt configuration data at rest and in transit",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": []
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Insecure Direct Object References in Telemetry Data",
+      "category": "Elevation of Privilege",
+      "description": "Telemetry data sent to the Network Communication Gateway may be susceptible to insecure direct object references, allowing unauthorized users to access sensitive patient data or device logs.",
+      "affectedComponents": [
+        "Network Communication Gateway"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring limited privileges to exploit telemetry data access, leading to high impact on confidentiality and integrity.",
+      "cwes": [
+        {
+          "id": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to telemetry data can lead to exposure of sensitive patient information, violating privacy regulations and compromising patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict access controls and validation for telemetry data access",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use token-based authentication for API access to telemetry data",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": []
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Improper Role Management for Clinician Access",
+      "category": "Elevation of Privilege",
+      "description": "Inadequate role management may allow clinicians to access administrative functions or sensitive data beyond their authorized permissions, leading to potential misuse of the device.",
+      "affectedComponents": [
+        "Touchscreen Interface",
+        "Main Controller"
+      ],
+      "affectedDataFlows": [
+        "f1",
+        "f2"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring limited privileges to exploit role management flaws, leading to high impact on confidentiality and integrity.",
+      "cwes": [
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Improper role management can lead to unauthorized access to sensitive patient data, impacting patient safety and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict role-based access control for all user interactions",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly review and audit user roles and permissions",
+          "level": "foundational",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": []
+    }
+  ],
+  "review": {
+    "enabled": true,
+    "iterations": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+            "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-017",
+            "newValue": "intermediate",
+            "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+            "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+            "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-017",
+              "newValue": "intermediate",
+              "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected."
+        },
+        "patchBased": true,
+        "patchesApplied": 10,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-017",
+              "newValue": "intermediate",
+              "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+            "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+            "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+            "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed."
+        },
+        "patchBased": true,
+        "patchesApplied": 3,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed."
+        },
+        "earlyStop": true,
+        "earlyStopReason": "convergence"
+      }
+    ],
+    "transcript": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+            "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-017",
+            "newValue": "intermediate",
+            "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+            "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+            "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-017",
+              "newValue": "intermediate",
+              "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected."
+        },
+        "patchBased": true,
+        "patchesApplied": 10,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-017",
+              "newValue": "intermediate",
+              "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+            "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+            "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+            "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed."
+        },
+        "patchBased": true,
+        "patchesApplied": 3,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed."
+        },
+        "earlyStop": true,
+        "earlyStopReason": "convergence"
+      }
+    ],
+    "history": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+            "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-017",
+            "newValue": "intermediate",
+            "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+            "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": "Critical",
+            "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+            "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-006",
+            "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-017",
+              "newValue": "intermediate",
+              "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected."
+        },
+        "patchBased": true,
+        "patchesApplied": 10,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-001 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to incorrect ventilation settings being applied, potentially endangering patients.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-017",
+              "newValue": "intermediate",
+              "issue": "The mitigation level for the second proposal in threat TID-AI-001 should be 'leading' to match its criticality.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-001 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-002 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to the installation of malicious firmware, significantly jeopardizing device functionality.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-002 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": "Critical",
+              "issue": "The patientSafetyImpact for threat TID-AI-003 should be 'Critical' due to the potential for serious patient harm.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-006",
+              "newValue": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "The CVSS vector for threat TID-AI-003 should reflect the critical nature of the impact on patient safety.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The threat analysis requires significant adjustments to ensure the critical nature of certain threats is accurately reflected."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+            "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+            "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-013",
+            "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+            "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed."
+        },
+        "patchBased": true,
+        "patchesApplied": 3,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat poses a critical risk to patient safety as it could lead to unauthorized changes in ventilation settings, posing a risk to patient safety.",
+              "issue": "The risk considerations for threat TID-AI-001 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "This threat could lead to the installation of malicious firmware, severely compromising device functionality and patient safety.",
+              "issue": "The risk considerations for threat TID-AI-002 need to reflect its critical nature.",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-013",
+              "newValue": "Modifying configuration settings can lead to improper device operation, endangering patient safety.",
+              "issue": "The risk considerations for threat TID-AI-003 need to reflect its critical nature.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains issues with risk considerations for critical threats that need to be addressed."
+        },
+        "earlyStop": true,
+        "earlyStopReason": "convergence"
+      }
+    ],
+    "iterationsCompleted": 2
+  },
+  "attackTrees": [],
+  "killChains": []
+}

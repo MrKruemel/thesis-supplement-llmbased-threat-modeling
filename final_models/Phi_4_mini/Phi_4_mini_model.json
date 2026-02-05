@@ -1,0 +1,1892 @@
+{
+  "components": [
+    {
+      "id": "ui_touch",
+      "name": "UI Touchscreen Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Touchscreen interface for clinician interaction; medium trust level.",
+      "assets": [
+        "asset_vent_cmds"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": -53,
+        "y": -571
+      }
+    },
+    {
+      "id": "cpu_main",
+      "name": "Main ARM Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Executes core ventilation logic; high trust level.",
+      "assets": [
+        "asset_vent_cmds",
+        "asset_sensordata",
+        "asset_patientdata",
+        "asset_fw",
+        "asset_config"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 211,
+        "y": 0
+      }
+    },
+    {
+      "id": "mcu_sensor",
+      "name": "Sensor Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "ARM Cortex-M4 controller for sensors; high trust level.",
+      "assets": [
+        "asset_sensordata"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 396,
+        "y": 138
+      }
+    },
+    {
+      "id": "mcu_actuator",
+      "name": "Actuator Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "STM32F4 controller for valves/fan; high trust level.",
+      "assets": [],
+      "trustLevel": "High",
+      "position": {
+        "x": -71,
+        "y": -214
+      }
+    },
+    {
+      "id": "gw_net",
+      "name": "Network Communication Gateway",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles network communication; medium trust level.",
+      "assets": [
+        "asset_keys"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": -581,
+        "y": -55
+      }
+    },
+    {
+      "id": "store_logs",
+      "name": "Log Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores audit logs; medium trust level.",
+      "assets": [
+        "asset_patientdata"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 376,
+        "y": -553
+      }
+    },
+    {
+      "id": "store_cfg",
+      "name": "Configuration Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores configuration data including ventilation modes; high trust level.",
+      "assets": [
+        "asset_config"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 567,
+        "y": 127
+      }
+    },
+    {
+      "id": "store_fw",
+      "name": "Firmware Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores firmware images and signatures; high trust level.",
+      "assets": [
+        "asset_fw"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 711,
+        "y": -250
+      }
+    },
+    {
+      "id": "port_usb",
+      "name": "USB Maintenance Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "USB port for maintenance; low trust level.",
+      "assets": [],
+      "trustLevel": "Low",
+      "position": {
+        "x": -672,
+        "y": 217
+      }
+    },
+    {
+      "id": "port_rs232",
+      "name": "RS-232 Service Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Legacy service port; low trust level.",
+      "assets": [],
+      "trustLevel": "Low",
+      "position": {
+        "x": -606,
+        "y": 326
+      }
+    },
+    {
+      "id": "wlan_chip",
+      "name": "WLAN Communication Module",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles WLAN connectivity; medium trust level.",
+      "assets": [],
+      "trustLevel": "Medium",
+      "position": {
+        "x": -539,
+        "y": -224
+      }
+    },
+    {
+      "id": "lan_iface",
+      "name": "Ethernet Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles Ethernet connectivity; medium trust level.",
+      "assets": [],
+      "trustLevel": "Medium",
+      "position": {
+        "x": -717,
+        "y": -346
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_vent_cmds",
+      "name": "Ventilation Commands",
+      "description": "Command channel for ventilation parameters; high integrity and availability.",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-014",
+          "name": "Unauthorized Access to Patient Data via UI Touchscreen"
+        },
+        {
+          "id": "TID-AI-008",
+          "name": "Repudiation of User Input"
+        },
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Insecure Firmware Update via USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Insecure Parameter Updates from UI Touchscreen to CPU Main"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Repudiation of Firmware Updates"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Repudiation of Legacy Service Data"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of RS-232 Service Port"
+        }
+      ]
+    },
+    {
+      "id": "asset_sensordata",
+      "name": "Sensor Data",
+      "description": "Airway pressure, flow, volume data; medium confidentiality, high integrity.",
+      "sensitivity": "Medium",
+      "position": {
+        "x": 105,
+        "y": 350
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-008",
+          "name": "Repudiation of User Input"
+        },
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Insecure Firmware Update via USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Insecure Parameter Updates from UI Touchscreen to CPU Main"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Repudiation of Firmware Updates"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Repudiation of Legacy Service Data"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of RS-232 Service Port"
+        }
+      ]
+    },
+    {
+      "id": "asset_patientdata",
+      "name": "Patient Data",
+      "description": "PHI such as alarms, log excerpts; high confidentiality.",
+      "sensitivity": "High",
+      "position": {
+        "x": 357,
+        "y": -290
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-014",
+          "name": "Unauthorized Access to Patient Data via UI Touchscreen"
+        },
+        {
+          "id": "TID-AI-008",
+          "name": "Repudiation of User Input"
+        },
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Insecure Firmware Update via USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Insecure Parameter Updates from UI Touchscreen to CPU Main"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Repudiation of Firmware Updates"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Repudiation of Legacy Service Data"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of RS-232 Service Port"
+        }
+      ]
+    },
+    {
+      "id": "asset_fw",
+      "name": "Firmware",
+      "description": "Signed firmware packages; high integrity.",
+      "sensitivity": "High",
+      "position": {
+        "x": 459,
+        "y": -122
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-008",
+          "name": "Repudiation of User Input"
+        },
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Insecure Firmware Update via USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Insecure Parameter Updates from UI Touchscreen to CPU Main"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Repudiation of Firmware Updates"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Repudiation of Legacy Service Data"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of RS-232 Service Port"
+        }
+      ]
+    },
+    {
+      "id": "asset_keys",
+      "name": "Device Certificates",
+      "description": "Certificates used for TLS; high integrity and confidentiality.",
+      "sensitivity": "High",
+      "position": {
+        "x": -415,
+        "y": -558
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Spoofing of Network Communication Gateway"
+        },
+        {
+          "id": "TID-AI-009",
+          "name": "Repudiation of Telemetry Data"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Spoofing of WLAN Communication Module"
+        },
+        {
+          "id": "TID-AI-012",
+          "name": "Repudiation of WLAN Connectivity Data"
+        },
+        {
+          "id": "TID-AI-013",
+          "name": "Repudiation of Ethernet Connectivity Data"
+        }
+      ]
+    },
+    {
+      "id": "asset_config",
+      "name": "Configuration Data",
+      "description": "Ventilation modes, alarm thresholds; high integrity.",
+      "sensitivity": "High",
+      "position": {
+        "x": 346,
+        "y": 351
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-008",
+          "name": "Repudiation of User Input"
+        },
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Tampering"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Spoofing of USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Insecure Firmware Update via USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Insecure Parameter Updates from UI Touchscreen to CPU Main"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Repudiation of Firmware Updates"
+        },
+        {
+          "id": "TID-AI-007",
+          "name": "Configuration Tampering"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Repudiation of Legacy Service Data"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Spoofing of RS-232 Service Port"
+        }
+      ]
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "f1",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "User input: ventilation parameters from nurse to CPU main.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f2",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "Parameter updates from UI to CPU main.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f3",
+      "source": "mcu_sensor",
+      "destination": "cpu_main",
+      "description": "Validated sensor measurements from MCU sensor to CPU main.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f4",
+      "source": "cpu_main",
+      "destination": "mcu_actuator",
+      "description": "Control commands from CPU main to MCU actuator.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f5",
+      "source": "cpu_main",
+      "destination": "gw_net",
+      "description": "Telemetry export from CPU main to network gateway.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f6",
+      "source": "gw_net",
+      "destination": "hospital_it",
+      "description": "Telemetry and logs from gateway to hospital IT over TLS.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f7",
+      "source": "vendor_service",
+      "destination": "gw_net",
+      "description": "Remote maintenance data from vendor to gateway over VPN.",
+      "dataClassification": "Restricted"
+    },
+    {
+      "id": "f8",
+      "source": "cpu_main",
+      "destination": "store_cfg",
+      "description": "Load/store configuration between CPU main and configuration store.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f9",
+      "source": "cpu_main",
+      "destination": "store_logs",
+      "description": "Write logs from CPU main to log storage.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f10",
+      "source": "port_usb",
+      "destination": "cpu_main",
+      "description": "Firmware update package from USB to CPU main.",
+      "dataClassification": "Restricted"
+    },
+    {
+      "id": "f11",
+      "source": "port_rs232",
+      "destination": "cpu_main",
+      "description": "Legacy service console data from RS-232 to CPU main.",
+      "dataClassification": "Restricted"
+    },
+    {
+      "id": "f12",
+      "source": "wlan_chip",
+      "destination": "gw_net",
+      "description": "WLAN connectivity data from WLAN chip to gateway.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f13",
+      "source": "lan_iface",
+      "destination": "gw_net",
+      "description": "Ethernet connectivity data from LAN interface to gateway.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f14",
+      "source": "patient",
+      "destination": "mcu_sensor",
+      "description": "Physiological input from patient to MCU sensor.",
+      "dataClassification": "Internal"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "tb_clinical_lan",
+      "name": "Clinical LAN",
+      "description": "Boundary for components connected to hospital clinical network.",
+      "components": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ]
+    },
+    {
+      "id": "tb_device_core",
+      "name": "Device Core",
+      "description": "Internal high-trust zone for core device components.",
+      "components": [
+        "cpu_main",
+        "mcu_sensor",
+        "mcu_actuator",
+        "store_cfg",
+        "store_fw"
+      ]
+    },
+    {
+      "id": "tb_user_interaction",
+      "name": "User Interaction",
+      "description": "Bedside interaction zone for user interface and patient.",
+      "components": [
+        "ui_touch"
+      ]
+    },
+    {
+      "id": "tb_maintenance",
+      "name": "Maintenance",
+      "description": "Controlled but low-trust zone for maintenance ports.",
+      "components": [
+        "port_usb",
+        "port_rs232"
+      ]
+    },
+    {
+      "id": "tb_logging",
+      "name": "Logging",
+      "description": "Medium-trust boundary for log storage and regulatory audit.",
+      "components": [
+        "store_logs"
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "id": "TID-AI-001",
+      "name": "Spoofing of Network Communication Gateway",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the identity of the Network Communication Gateway (gw_net) to intercept or manipulate telemetry data (f5) sent from the CPU main to the hospital IT system. This could lead to unauthorized access to sensitive patient data and potentially disrupt device operation.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "High impact on confidentiality and availability due to potential exposure and manipulation of sensitive patient data.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-306",
+          "title": "Missing Authentication for Critical Function"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Spoofing the gateway could lead to unauthorized access to PHI and disruption of device functionality, posing serious patient safety risks and regulatory compliance issues.",
+      "mitigationProposals": [
+        {
+          "text": "Implement mutual authentication for network communications (e.g., mutual TLS between gw_net and hospital IT).",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement mutual authentication for network communications (e.g., mutual TLS between gw_net and hospital IT).",
+          "implemented": true
+        },
+        {
+          "text": "Use hardware-based security modules for key management and device attestation.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use hardware-based security modules for key management and device attestation.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement mutual authentication for network communications (e.g., mutual TLS between gw_net and hospital IT).",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement mutual authentication for network communications (e.g., mutual TLS between gw_net and hospital IT).",
+          "implemented": true
+        },
+        {
+          "text": "Use hardware-based security modules for key management and device attestation.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use hardware-based security modules for key management and device attestation.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Spoofing of USB Maintenance Port",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the USB maintenance port (port_usb) to deliver malicious firmware updates (f10) to the CPU main. This could compromise the device's integrity and functionality, leading to potential harm to the patient.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "High impact on integrity and availability due to potential compromise of device firmware and operation.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        },
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Spoofing the USB port for firmware updates could lead to severe device malfunction, endangering patient safety and violating regulatory standards.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure boot and firmware signature verification on the CPU main.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure boot and firmware signature verification on the CPU main.",
+          "implemented": true
+        },
+        {
+          "text": "Use encrypted and authenticated channels for firmware updates.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use encrypted and authenticated channels for firmware updates.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure boot and firmware signature verification on the CPU main.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure boot and firmware signature verification on the CPU main.",
+          "implemented": true
+        },
+        {
+          "text": "Use encrypted and authenticated channels for firmware updates.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use encrypted and authenticated channels for firmware updates.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Spoofing of WLAN Communication Module",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the WLAN communication module (wlan_chip) to intercept or inject data (f12) to/from the network gateway. This could lead to unauthorized access to sensitive data and potential disruption of device operations.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "High impact on confidentiality and availability due to potential exposure and manipulation of sensitive data.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-306",
+          "title": "Missing Authentication for Critical Function"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Spoofing the WLAN module could lead to unauthorized access to sensitive data and disruption of device functionality, posing serious patient safety risks and regulatory compliance issues.",
+      "mitigationProposals": [
+        {
+          "text": "Implement mutual authentication for WLAN communications (e.g., WPA3 with mutual authentication).",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement mutual authentication for WLAN communications (e.g., WPA3 with mutual authentication).",
+          "implemented": true
+        },
+        {
+          "text": "Use hardware-based security modules for key management and device attestation.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use hardware-based security modules for key management and device attestation.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement mutual authentication for WLAN communications (e.g., WPA3 with mutual authentication).",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement mutual authentication for WLAN communications (e.g., WPA3 with mutual authentication).",
+          "implemented": true
+        },
+        {
+          "text": "Use hardware-based security modules for key management and device attestation.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use hardware-based security modules for key management and device attestation.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Spoofing of RS-232 Service Port",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the RS-232 service port (port_rs232) to send malicious commands (f11) to the CPU main. This could compromise the device's integrity and functionality, leading to potential harm to the patient.",
+      "affectedComponents": [
+        "port_rs232",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f11"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "High impact on integrity and availability due to potential compromise of device operations.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Spoofing the RS-232 port for service commands could lead to severe device malfunction, endangering patient safety and violating regulatory standards.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure communication protocols with integrity checks for RS-232 communications.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement secure communication protocols with integrity checks for RS-232 communications.",
+          "implemented": true
+        },
+        {
+          "text": "Use hardware-based security modules for key management and device attestation.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use hardware-based security modules for key management and device attestation.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure communication protocols with integrity checks for RS-232 communications.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement secure communication protocols with integrity checks for RS-232 communications.",
+          "implemented": true
+        },
+        {
+          "text": "Use hardware-based security modules for key management and device attestation.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use hardware-based security modules for key management and device attestation.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-005",
+      "name": "Firmware Tampering",
+      "category": "Tampering",
+      "description": "Firmware updates from USB maintenance port (low trust) to the main ARM controller (high trust) could be tampered with, potentially altering ventilation logic or introducing malicious commands.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "Firmware updates involve high trust components and require high integrity checks.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Firmware updates are critical for device functionality and patient safety, making them a high-value target for attackers.",
+      "mitigationProposals": [
+        {
+          "text": "Signed firmware updates with verification before installation",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Signed firmware updates with verification before installation",
+          "implemented": true
+        },
+        {
+          "text": "Secure boot process to ensure integrity of firmware",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Secure boot process to ensure integrity of firmware",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Signed firmware updates with verification before installation",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Signed firmware updates with verification before installation",
+          "implemented": true
+        },
+        {
+          "text": "Secure boot process to ensure integrity of firmware",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Secure boot process to ensure integrity of firmware",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-006",
+      "name": "Data-in-Transit Tampering",
+      "category": "Tampering",
+      "description": "Data flows from the sensor controller to the main ARM controller could be intercepted or altered during transit, affecting ventilation parameters.",
+      "affectedComponents": [
+        "mcu_sensor",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f3"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "Data in transit requires confidentiality and integrity checks.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Interception or alteration of data in transit could lead to incorrect ventilation parameters being applied, impacting patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement mutual TLS for data communication between sensors and controllers",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement mutual TLS for data communication between sensors and controllers",
+          "implemented": true
+        },
+        {
+          "text": "Use secure channels for data transmission",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use secure channels for data transmission",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement mutual TLS for data communication between sensors and controllers",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement mutual TLS for data communication between sensors and controllers",
+          "implemented": true
+        },
+        {
+          "text": "Use secure channels for data transmission",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use secure channels for data transmission",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-007",
+      "name": "Configuration Tampering",
+      "category": "Tampering",
+      "description": "Configuration data stored in the high-trust zone could be tampered with, potentially altering ventilation modes or alarm thresholds.",
+      "affectedComponents": [
+        "store_cfg"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cvssRationale": "Configuration data requires high integrity and confidentiality.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with configuration data could lead to incorrect device settings, impacting patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Encrypt configuration data and verify integrity before applying settings",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Encrypt configuration data and verify integrity before applying settings",
+          "implemented": true
+        },
+        {
+          "text": "Implement access controls and logging for configuration changes",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement access controls and logging for configuration changes",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Encrypt configuration data and verify integrity before applying settings",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Encrypt configuration data and verify integrity before applying settings",
+          "implemented": true
+        },
+        {
+          "text": "Implement access controls and logging for configuration changes",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement access controls and logging for configuration changes",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-008",
+      "name": "Repudiation of User Input",
+      "description": "Potential repudiation of user input due to lack of traceability and logging.",
+      "affectedComponents": [
+        "ui_touch",
+        "cpu_main"
+      ],
+      "patientSafetyImpact": "Negligible to Minor",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:R/VC:L/VI:N/VA:N",
+      "cvssRationale": "User interaction data could be repudiated if not securely logged and verified.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure input validation and logging mechanisms.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use cryptographic signatures for input data to ensure traceability.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "category": "Repudiation",
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-009",
+      "name": "Repudiation of Telemetry Data",
+      "description": "Potential repudiation of telemetry data due to insufficient logging.",
+      "affectedComponents": [
+        "gw_net",
+        "hospital_it"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:R/VC:L/VI:N/VA:N",
+      "cvssRationale": "Telemetry data could be repudiated if not securely logged and verified.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure logging for telemetry data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for telemetry data.",
+          "implemented": true
+        },
+        {
+          "text": "Use end-to-end encryption for telemetry data.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use end-to-end encryption for telemetry data.",
+          "implemented": true
+        }
+      ],
+      "category": "Repudiation",
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure logging for telemetry data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for telemetry data.",
+          "implemented": true
+        },
+        {
+          "text": "Use end-to-end encryption for telemetry data.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use end-to-end encryption for telemetry data.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-010",
+      "name": "Repudiation of Firmware Updates",
+      "description": "Potential repudiation of firmware updates due to lack of secure logging.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:R/VC:L/VI:N/VA:N",
+      "cvssRationale": "Firmware updates could be repudiated if not securely logged and verified.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure logging for firmware updates.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for firmware updates.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for firmware updates.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for firmware updates.",
+          "implemented": true
+        }
+      ],
+      "category": "Repudiation",
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure logging for firmware updates.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for firmware updates.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for firmware updates.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for firmware updates.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-011",
+      "name": "Repudiation of Legacy Service Data",
+      "description": "Potential repudiation of legacy service console data due to insufficient logging.",
+      "affectedComponents": [
+        "port_rs232",
+        "cpu_main"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:R/VC:L/VI:N/VA:N",
+      "cvssRationale": "Legacy service data could be repudiated if not securely logged and verified.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure logging for RS-232 data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for RS-232 data.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for RS-232 data.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for RS-232 data.",
+          "implemented": true
+        }
+      ],
+      "category": "Repudiation",
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure logging for RS-232 data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for RS-232 data.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for RS-232 data.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for RS-232 data.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-012",
+      "name": "Repudiation of WLAN Connectivity Data",
+      "description": "Potential repudiation of WLAN connectivity data due to lack of secure logging.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:R/VC:L/VI:N/VA:N",
+      "cvssRationale": "WLAN connectivity data could be repudiated if not securely logged and verified.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure logging for WLAN data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for WLAN data.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for data sent over WLAN.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for data sent over WLAN.",
+          "implemented": true
+        }
+      ],
+      "category": "Repudiation",
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure logging for WLAN data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for WLAN data.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for data sent over WLAN.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for data sent over WLAN.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-013",
+      "name": "Repudiation of Ethernet Connectivity Data",
+      "description": "Potential repudiation of Ethernet connectivity data due to lack of secure logging.",
+      "affectedComponents": [
+        "lan_iface",
+        "gw_net"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:R/VC:L/VI:N/VA:N",
+      "cvssRationale": "Ethernet connectivity data could be repudiated if not securely logged and verified.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure logging for Ethernet data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for Ethernet data.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for data sent over Ethernet.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for data sent over Ethernet.",
+          "implemented": true
+        }
+      ],
+      "category": "Repudiation",
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure logging for Ethernet data.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure logging for Ethernet data.",
+          "implemented": true
+        },
+        {
+          "text": "Use cryptographic signatures for data sent over Ethernet.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use cryptographic signatures for data sent over Ethernet.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-014",
+      "name": "Unauthorized Access to Patient Data via UI Touchscreen",
+      "category": "Information Disclosure",
+      "description": "The UI Touchscreen interface, which interacts with patient data, has a medium trust level. Unauthorized access to this interface could lead to exposure of sensitive patient data.",
+      "affectedComponents": [
+        "ui_touch",
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f1",
+        "f9"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Authorization"
+        }
+      ],
+      "mitigationProposals": [
+        {
+          "text": "Implement strict access controls and authentication mechanisms for UI Touchscreen.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strict access controls and authentication mechanisms for UI Touchscreen.",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit and monitor user interactions with UI Touchscreen.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit and monitor user interactions with UI Touchscreen.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement strict access controls and authentication mechanisms for UI Touchscreen.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strict access controls and authentication mechanisms for UI Touchscreen.",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit and monitor user interactions with UI Touchscreen.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit and monitor user interactions with UI Touchscreen.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-015",
+      "name": "Insecure Firmware Update via USB Maintenance Port",
+      "category": "Information Disclosure",
+      "description": "The USB Maintenance Port has a low trust level, which could be exploited to deliver malicious firmware updates.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cwes": [
+        {
+          "id": "CWE-79",
+          "title": "Improper Restriction of Operations within the Bounds of a Memory Buffer"
+        }
+      ],
+      "mitigationProposals": [
+        {
+          "text": "Ensure firmware updates are encrypted and authenticated.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Ensure firmware updates are encrypted and authenticated.",
+          "implemented": true
+        },
+        {
+          "text": "Implement secure update mechanisms and restrict access to maintenance ports.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement secure update mechanisms and restrict access to maintenance ports.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Ensure firmware updates are encrypted and authenticated.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Ensure firmware updates are encrypted and authenticated.",
+          "implemented": true
+        },
+        {
+          "text": "Implement secure update mechanisms and restrict access to maintenance ports.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement secure update mechanisms and restrict access to maintenance ports.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-016",
+      "name": "Insecure Parameter Updates from UI Touchscreen to CPU Main",
+      "category": "Information Disclosure",
+      "description": "Parameter updates from the UI Touchscreen to the CPU Main could be intercepted or manipulated, leading to unauthorized access or modification of ventilation commands.",
+      "affectedComponents": [
+        "ui_touch",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f2"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+      "cwes": [
+        {
+          "id": "CWE-79",
+          "title": "Improper Restriction of Operations within the Bounds of a Memory Buffer"
+        }
+      ],
+      "mitigationProposals": [
+        {
+          "text": "Encrypt parameter updates in transit.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Encrypt parameter updates in transit.",
+          "implemented": true
+        },
+        {
+          "text": "Implement integrity checks and validation mechanisms for parameter updates.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement integrity checks and validation mechanisms for parameter updates.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Encrypt parameter updates in transit.",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Encrypt parameter updates in transit.",
+          "implemented": true
+        },
+        {
+          "text": "Implement integrity checks and validation mechanisms for parameter updates.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement integrity checks and validation mechanisms for parameter updates.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-115",
+      "name": "Firmware/Data Extraction via Hardware Interface",
+      "category": "Information Disclosure",
+      "description": "Unprotected programming or debugging interfaces may be used to extract device firmware, exposing it to reverse engineering that may reveal proprietary information, other exploitable vulnerabilities, or security-sensitive data stored in the firmware (such as keys and passwords). Examples include the Joint Test Action Group (JTAG) interface.",
+      "patientSafetyImpact": "None",
+      "affectedComponents": [
+        "firmware",
+        "debugging_interface"
+      ],
+      "affectedDataFlows": [
+        "firmware_transfer"
+      ],
+      "mitigationImplemented": false,
+      "mitigationProposals": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": false
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": false
+        }
+      ],
+      "mitigations": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": false
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": false
+        }
+      ],
+      "cwes": [
+        {
+          "id": "CWE-1299",
+          "title": "CWE-1299: Missing Protection Mechanism for Alternate Hardware Interface",
+          "url": "https://cwe.mitre.org/data/definitions/1299.html",
+          "description": "The lack of protections on alternate paths to access control-protected assets (such as unprotected shadow registers and other external facing unguarded interfaces) allows an attacker to bypass existing protections to the asset that are only performed against the primary path."
+        },
+        {
+          "id": "CWE-1191",
+          "title": "CWE-1191: On-Chip Debug and Test Interface With Improper Access Control",
+          "url": "https://cwe.mitre.org/data/definitions/1191.html",
+          "description": "The chip does not implement or does not correctly perform access control to check whether users are authorized to access internal registers and test modes through the physical debug/test interface."
+        }
+      ],
+      "labels": [
+        "EMB3ED"
+      ],
+      "severity": "Medium",
+      "riskRating": "Medium",
+      "cvss": {
+        "severity": "High",
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:H/SC:L/SI:N/SA:N",
+        "baseScore": 7.1,
+        "exploitability": 2.5
+      },
+      "cvssRationale": "Local access required (AV:L), low complexity (AC:L), no privileges needed (PR:N), and no user interaction required (UI:N). Vulnerable system's confidentiality (VC:L) and integrity (VI:L) are low, but availability (VA:H) is high due to potential exposure of sensitive information. Subsequent system impact is low (SC:L)."
+    },
+    {
+      "id": "TID-116",
+      "name": "Latent Privileged Access Port",
+      "category": "Elevation of Privilege",
+      "description": "If a device has a latent user access port, it may be possible for attackers to leverage physical access to obtain privileges that were not accounted for when considering software or remote access controls.",
+      "patientSafetyImpact": "None",
+      "affectedComponents": [
+        "user_access_ports"
+      ],
+      "affectedDataFlows": [
+        "user_privilege_transfer"
+      ],
+      "mitigationImplemented": false,
+      "mitigationProposals": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": false
+        }
+      ],
+      "mitigations": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": false
+        }
+      ],
+      "cwes": [
+        {
+          "id": "CWE-1299",
+          "title": "CWE-1299: Missing Protection Mechanism for Alternate Hardware Interface",
+          "url": "https://cwe.mitre.org/data/definitions/1299.html",
+          "description": "The lack of protections on alternate paths to access control-protected assets (such as unprotected shadow registers and other external facing unguarded interfaces) allows an attacker to bypass existing protections to the asset that are only performed against the primary path."
+        },
+        {
+          "id": "CWE-1191",
+          "title": "CWE-1191: On-Chip Debug and Test Interface With Improper Access Control",
+          "url": "https://cwe.mitre.org/data/definitions/1191.html",
+          "description": "The chip does not implement or does not correctly perform access control to check whether users are authorized to access internal registers and test modes through the physical debug/test interface."
+        }
+      ],
+      "labels": [
+        "EMB3ED"
+      ],
+      "severity": "Medium",
+      "riskRating": "Medium",
+      "cvss": {
+        "severity": "Low",
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:N/SC:L/SI:N/SA:N",
+        "baseScore": 2.1,
+        "exploitability": 1.9
+      },
+      "cvssRationale": "Local access (AV:L), low complexity (AC:L), physical access required (AT:P), no privileges needed (PR:N), and no user interaction required (UI:N). No direct impact on vulnerable system's confidentiality (VC:N), integrity (VI:N), or availability (VA:N), but subsequent system impact is low (SC:L)."
+    },
+    {
+      "id": "TID-119",
+      "name": "Latent Hardware Debug Port Allows Memory/Code Manipulation",
+      "category": "Information Disclosure",
+      "description": "Hardware debugging ports (e.g., JTAG, SWD, etc.) oftentimes have high privileges or direct access to the running device's memory and integrated hardware. By leveraging one of these hardware debugging ports, an adversary may be able to read memory values from the device, change the value of a section of memory during runtime, or control the execution of code on the processor. This can give threat actors increased privileges on the device or bypass other security protections.",
+      "patientSafetyImpact": "None",
+      "affectedComponents": [
+        "hardware_debug_ports"
+      ],
+      "affectedDataFlows": [
+        "memory_access",
+        "code_execution"
+      ],
+      "mitigationImplemented": false,
+      "mitigationProposals": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": false,
+          "name": "Disable Physical Development and Debugging Ports"
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": false,
+          "name": "Engage Hardware Readout Protection Mechanisms"
+        }
+      ],
+      "mitigations": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": false,
+          "name": "Disable Physical Development and Debugging Ports"
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": false,
+          "name": "Engage Hardware Readout Protection Mechanisms"
+        }
+      ],
+      "cwes": [
+        {
+          "id": "CWE-1191",
+          "title": "CWE-1191: On-Chip Debug and Test Interface With Improper Access Control",
+          "url": "https://cwe.mitre.org/data/definitions/1191.html",
+          "description": "The chip does not implement or does not correctly perform access control to check whether users are authorized to access internal registers and test modes through the physical debug/test interface."
+        }
+      ],
+      "labels": [
+        "EMB3ED"
+      ],
+      "severity": "High",
+      "riskRating": "High",
+      "cvss": {
+        "severity": "High",
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:L/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5
+      },
+      "cvssRationale": "Local access (AV:L), low complexity (AC:L), no privileges needed (PR:N), and no user interaction required (UI:N). High impact on vulnerable system's confidentiality (VC:H), integrity (VI:H), and availability (VA:H) due to potential for memory and code manipulation. Subsequent system impact is low (SC:L)."
+    }
+  ],
+  "attackTrees": [],
+  "killChains": []
+}

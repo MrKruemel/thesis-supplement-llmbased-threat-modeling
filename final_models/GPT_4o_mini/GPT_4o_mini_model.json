@@ -1,0 +1,3212 @@
+{
+  "components": [
+    {
+      "id": "ui_touch",
+      "name": "Touchscreen Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "User interface for clinicians to adjust settings and read alarms.",
+      "assets": [
+        "asset_vent_cmds"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 588,
+        "y": 449
+      }
+    },
+    {
+      "id": "cpu_main",
+      "name": "Main Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Executes ventilation logic and controls device operations.",
+      "assets": [
+        "asset_sensordata",
+        "asset_config"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": -511,
+        "y": -280
+      }
+    },
+    {
+      "id": "mcu_sensor",
+      "name": "Sensor Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Collects validated sensor measurements from the patient.",
+      "assets": [
+        "asset_sensordata"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": -881,
+        "y": -49
+      }
+    },
+    {
+      "id": "mcu_actuator",
+      "name": "Actuator Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Controls valves and fan based on commands from the main controller.",
+      "assets": [],
+      "trustLevel": "High",
+      "position": {
+        "x": -904,
+        "y": -196
+      }
+    },
+    {
+      "id": "gw_net",
+      "name": "Network Communication Gateway",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Facilitates communication with hospital IT and remote services.",
+      "assets": [
+        "asset_keys"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 464,
+        "y": 68
+      }
+    },
+    {
+      "id": "store_logs",
+      "name": "Log Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores internal logs for auditing and diagnostics.",
+      "assets": [
+        "asset_patientdata"
+      ],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 580,
+        "y": -422
+      }
+    },
+    {
+      "id": "store_cfg",
+      "name": "Configuration Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores configuration settings including ventilation modes.",
+      "assets": [
+        "asset_config"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": 66,
+        "y": -78
+      }
+    },
+    {
+      "id": "store_fw",
+      "name": "Firmware Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Holds firmware images and signatures for secure updates.",
+      "assets": [
+        "asset_fw"
+      ],
+      "trustLevel": "High",
+      "position": {
+        "x": -948,
+        "y": -388
+      }
+    },
+    {
+      "id": "port_usb",
+      "name": "USB Maintenance Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Used for local firmware updates and log extraction; requires service credentials.",
+      "assets": [],
+      "trustLevel": "Low",
+      "position": {
+        "x": -560,
+        "y": 255
+      }
+    },
+    {
+      "id": "port_rs232",
+      "name": "Legacy RS-232 Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Legacy service console for maintenance; accessible only in service mode.",
+      "assets": [],
+      "trustLevel": "Low",
+      "position": {
+        "x": -339,
+        "y": 284
+      }
+    },
+    {
+      "id": "wlan_chip",
+      "name": "WLAN Communication Module",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Provides optional wireless telemetry connectivity.",
+      "assets": [],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 639,
+        "y": -67
+      }
+    },
+    {
+      "id": "lan_iface",
+      "name": "Ethernet Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Facilitates wired network communication with hospital IT.",
+      "assets": [],
+      "trustLevel": "Medium",
+      "position": {
+        "x": 687,
+        "y": 119
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_vent_cmds",
+      "name": "Ventilation Command Channel",
+      "description": "Command channel for ventilation parameters with high integrity and availability.",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-019",
+          "name": "Role and Permission Misconfiguration"
+        }
+      ]
+    },
+    {
+      "id": "asset_sensordata",
+      "name": "Sensor Data",
+      "description": "Airway pressure, flow, and volume data with medium confidentiality and high integrity.",
+      "sensitivity": "Medium",
+      "position": {
+        "x": -257,
+        "y": -37
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Update Tampering"
+        },
+        {
+          "id": "TID-AI-009",
+          "name": "Insufficient Audit Trail for Device Operations"
+        },
+        {
+          "id": "TID-AI-019",
+          "name": "Role and Permission Misconfiguration"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Firmware Update Signer Spoofing"
+        },
+        {
+          "id": "TID-AI-017",
+          "name": "Overly Expensive Operations Leading to Service Disruption"
+        },
+        {
+          "id": "TID-AI-007",
+          "name": "Configuration Tampering"
+        }
+      ]
+    },
+    {
+      "id": "asset_patientdata",
+      "name": "Patient Data",
+      "description": "PHI such as alarms and log excerpts with high confidentiality.",
+      "sensitivity": "High",
+      "position": {
+        "x": 279,
+        "y": -359
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-012",
+          "name": "PHI Exposure through Log Storage"
+        },
+        {
+          "id": "TID-AI-009",
+          "name": "Insufficient Audit Trail for Device Operations"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Tampering with Audit Logs"
+        },
+        {
+          "id": "TID-AI-020",
+          "name": "Insecure Direct Object References"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Lack of Time Synchronization for Audit Logs"
+        },
+        {
+          "id": "TID-AI-008",
+          "name": "Log Data Tampering"
+        }
+      ]
+    },
+    {
+      "id": "asset_fw",
+      "name": "Firmware Packages",
+      "description": "Signed firmware packages stored in firmware storage with high integrity.",
+      "sensitivity": "High",
+      "position": {
+        "x": -466,
+        "y": -474
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Update Tampering"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Firmware Update Signer Spoofing"
+        },
+        {
+          "id": "TID-AI-017",
+          "name": "Overly Expensive Operations Leading to Service Disruption"
+        }
+      ]
+    },
+    {
+      "id": "asset_keys",
+      "name": "Device Certificates",
+      "description": "Certificates used by the gateway for TLS with high integrity and confidentiality.",
+      "sensitivity": "High",
+      "position": {
+        "x": 402,
+        "y": 196
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-009",
+          "name": "Insufficient Audit Trail for Device Operations"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Resource Exhaustion Attack on Network Gateway"
+        },
+        {
+          "id": "TID-AI-001",
+          "name": "Wireless Controller Spoofing"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "API Client Impersonation"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Tampering with Audit Logs"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-013",
+          "name": "Telemetry Data Exposure via Network Gateway"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Lack of Time Synchronization for Audit Logs"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Token Theft and Forgery"
+        }
+      ]
+    },
+    {
+      "id": "asset_config",
+      "name": "Configuration Data",
+      "description": "Ventilation modes and alarm thresholds stored in configuration store with high integrity.",
+      "sensitivity": "High",
+      "position": {
+        "x": -66,
+        "y": 142
+      },
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-005",
+          "name": "Firmware Update Tampering"
+        },
+        {
+          "id": "TID-AI-009",
+          "name": "Insufficient Audit Trail for Device Operations"
+        },
+        {
+          "id": "TID-AI-019",
+          "name": "Role and Permission Misconfiguration"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Data-in-Transit Tampering"
+        },
+        {
+          "id": "TID-AI-014",
+          "name": "Insecure Direct Object References in Configuration Store"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Firmware Update Signer Spoofing"
+        },
+        {
+          "id": "TID-AI-020",
+          "name": "Insecure Direct Object References"
+        },
+        {
+          "id": "TID-AI-017",
+          "name": "Overly Expensive Operations Leading to Service Disruption"
+        },
+        {
+          "id": "TID-AI-007",
+          "name": "Configuration Tampering"
+        }
+      ]
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "f1",
+      "source": "nurse",
+      "destination": "ui_touch",
+      "description": "User input for ventilation parameters; local direct interaction.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f2",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "Parameter updates sent from UI to main controller; internal protocol over SPI.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f3",
+      "source": "mcu_sensor",
+      "destination": "cpu_main",
+      "description": "Validated sensor measurements sent to main controller; internal bus I2C.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f4",
+      "source": "cpu_main",
+      "destination": "mcu_actuator",
+      "description": "Control commands sent to actuator controller; internal bus CAN.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f5",
+      "source": "cpu_main",
+      "destination": "gw_net",
+      "description": "Telemetry export sent to network gateway; IEEE 11073 SDC over TCP.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f6",
+      "source": "gw_net",
+      "destination": "hospital_it",
+      "description": "Telemetry and logs sent to hospital IT; secured with TLS 1.3.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f7",
+      "source": "vendor_service",
+      "destination": "gw_net",
+      "description": "Remote maintenance commands sent to gateway; secured via VPN and certificate-based authentication.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f8",
+      "source": "cpu_main",
+      "destination": "store_cfg",
+      "description": "Load/store configuration settings from/to configuration store; internal flash storage.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f9",
+      "source": "cpu_main",
+      "destination": "store_logs",
+      "description": "Write logs to internal log storage; rotating buffer.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f10",
+      "source": "port_usb",
+      "destination": "cpu_main",
+      "description": "Local firmware update package sent to main controller; signed for integrity.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f11",
+      "source": "port_rs232",
+      "destination": "cpu_main",
+      "description": "Legacy service console commands sent to main controller; authenticated maintenance workflow.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f12",
+      "source": "wlan_chip",
+      "destination": "gw_net",
+      "description": "WLAN connectivity established with network gateway; secured with WPA3-Enterprise.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f13",
+      "source": "lan_iface",
+      "destination": "gw_net",
+      "description": "Ethernet connectivity established with network gateway.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f14",
+      "source": "patient",
+      "destination": "mcu_sensor",
+      "description": "Physiological input data (airflow/pressure) sent to sensor controller.",
+      "dataClassification": "Sensitive"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "tb_clinical_lan",
+      "name": "Clinical LAN Boundary",
+      "description": "Boundary between the device and the hospital clinical network.",
+      "components": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ]
+    },
+    {
+      "id": "tb_device_core",
+      "name": "Device Core Boundary",
+      "description": "High-trust internal zone containing critical processing components.",
+      "components": [
+        "cpu_main",
+        "mcu_sensor",
+        "mcu_actuator",
+        "store_cfg",
+        "store_fw"
+      ]
+    },
+    {
+      "id": "tb_user_interaction",
+      "name": "User Interaction Boundary",
+      "description": "Zone for bedside interaction between users and the device.",
+      "components": [
+        "ui_touch",
+        "nurse",
+        "patient"
+      ]
+    },
+    {
+      "id": "tb_maintenance",
+      "name": "Maintenance Boundary",
+      "description": "Controlled low-trust zone for maintenance access via legacy ports.",
+      "components": [
+        "port_usb",
+        "port_rs232",
+        "vendor_service"
+      ]
+    },
+    {
+      "id": "tb_logging",
+      "name": "Logging Boundary",
+      "description": "Medium-trust zone for log storage and regulatory audit access.",
+      "components": [
+        "store_logs",
+        "regulatory_audit"
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "id": "TID-AI-001",
+      "name": "Wireless Controller Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the identity of the WLAN Communication Module to send unauthorized commands to the Network Communication Gateway, potentially altering ventilation parameters or accessing sensitive data.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f12",
+        "f5"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed over the network without requiring physical access, and it could lead to unauthorized access to sensitive data and control of the device.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This scenario poses a serious risk to patient safety as unauthorized commands could lead to incorrect ventilation settings.",
+      "mitigationProposals": [
+        {
+          "text": "Implement mutual authentication (example: wireless protocol mutual auth with secure pairing like LE Secure Connections)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement mutual authentication (example: wireless protocol mutual auth with secure pairing like LE Secure Connections)",
+          "implemented": true
+        },
+        {
+          "text": "Implement hardening measures (example: mutual TLS for gateway/API communications)",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement hardening measures (example: mutual TLS for gateway/API communications)",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "labels": [
+        "attacktree-node"
+      ],
+      "mitigations": [
+        {
+          "text": "Implement mutual authentication (example: wireless protocol mutual auth with secure pairing like LE Secure Connections)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement mutual authentication (example: wireless protocol mutual auth with secure pairing like LE Secure Connections)",
+          "implemented": true
+        },
+        {
+          "text": "Implement hardening measures (example: mutual TLS for gateway/API communications)",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement hardening measures (example: mutual TLS for gateway/API communications)",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "API Client Impersonation",
+      "category": "Spoofing",
+      "description": "An attacker could impersonate a legitimate API client sending commands to the Network Communication Gateway, potentially leading to unauthorized access to telemetry data or manipulation of device settings.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f6",
+        "f7"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it could lead to unauthorized access to sensitive data and control of the device.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This scenario poses a serious risk to patient safety as unauthorized access to telemetry data could lead to incorrect clinical decisions.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strong API authentication mechanisms (example: OAuth 2.0 with client credentials)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strong API authentication mechanisms (example: OAuth 2.0 with client credentials)",
+          "implemented": true
+        },
+        {
+          "text": "Implement rate limiting and anomaly detection on API endpoints",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement rate limiting and anomaly detection on API endpoints",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "labels": [
+        "attacktree-node"
+      ],
+      "mitigations": [
+        {
+          "text": "Implement strong API authentication mechanisms (example: OAuth 2.0 with client credentials)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strong API authentication mechanisms (example: OAuth 2.0 with client credentials)",
+          "implemented": true
+        },
+        {
+          "text": "Implement rate limiting and anomaly detection on API endpoints",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement rate limiting and anomaly detection on API endpoints",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Firmware Update Signer Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could spoof the identity of a legitimate firmware update signer, allowing them to upload malicious firmware to the device, compromising its integrity and functionality.",
+      "affectedComponents": [
+        "store_fw",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely without requiring physical access, and it could lead to complete control over the device's functionality.",
+      "cwes": [
+        {
+          "id": "CWE-347",
+          "title": "Insufficient Verification of Data Authenticity"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This scenario poses a critical risk to patient safety as malicious firmware could lead to device malfunction or failure.",
+      "mitigationProposals": [
+        {
+          "text": "Implement hardware-based signing and verification for firmware updates",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement hardware-based signing and verification for firmware updates",
+          "implemented": true
+        },
+        {
+          "text": "Use a secure boot process to ensure only verified firmware can be executed",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use a secure boot process to ensure only verified firmware can be executed",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Packages"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ],
+      "labels": [
+        "attacktree-node"
+      ],
+      "mitigations": [
+        {
+          "text": "Implement hardware-based signing and verification for firmware updates",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement hardware-based signing and verification for firmware updates",
+          "implemented": true
+        },
+        {
+          "text": "Use a secure boot process to ensure only verified firmware can be executed",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use a secure boot process to ensure only verified firmware can be executed",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Token Theft and Forgery",
+      "category": "Spoofing",
+      "description": "An attacker could steal or forge authentication tokens used in communications between the Network Communication Gateway and hospital IT, allowing unauthorized access to sensitive data.",
+      "affectedComponents": [
+        "gw_net",
+        "hospital_it"
+      ],
+      "affectedDataFlows": [
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack can be executed remotely and could lead to unauthorized access to sensitive patient data.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "This scenario poses a serious risk to patient confidentiality and regulatory compliance due to potential exposure of PHI.",
+      "mitigationProposals": [
+        {
+          "text": "Implement token expiration and rotation policies",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement token expiration and rotation policies",
+          "implemented": true
+        },
+        {
+          "text": "Use secure storage for tokens (example: hardware security modules)",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use secure storage for tokens (example: hardware security modules)",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "attackTreeId": "ATID-AI-004",
+      "labels": [
+        "attacktree"
+      ],
+      "mitigations": [
+        {
+          "text": "Implement token expiration and rotation policies",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement token expiration and rotation policies",
+          "implemented": true
+        },
+        {
+          "text": "Use secure storage for tokens (example: hardware security modules)",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Use secure storage for tokens (example: hardware security modules)",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-005",
+      "name": "Firmware Update Tampering",
+      "category": "Tampering",
+      "description": "Malicious actors could intercept or modify firmware updates during over-the-air delivery, potentially installing compromised firmware that alters device functionality or patient safety.",
+      "affectedComponents": [
+        "store_fw",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring no privileges or user interaction, but can lead to high impact on the integrity of the firmware.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised firmware can lead to incorrect device behavior, endangering patient safety and violating regulatory standards.",
+      "mitigationProposals": [
+        {
+          "text": "Signed updates with verification before install",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Signed updates with verification before install",
+          "implemented": true
+        },
+        {
+          "text": "Secure boot/chain-of-trust",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Secure boot/chain-of-trust",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Packages"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ],
+      "attackTreeId": "ATID-AI-005",
+      "labels": [
+        "attacktree",
+        "attacktree-node"
+      ],
+      "mitigations": [
+        {
+          "text": "Signed updates with verification before install",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Signed updates with verification before install",
+          "implemented": true
+        },
+        {
+          "text": "Secure boot/chain-of-trust",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Secure boot/chain-of-trust",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-006",
+      "name": "Data-in-Transit Tampering",
+      "category": "Tampering",
+      "description": "Data transmitted between the main controller and the network gateway could be intercepted and altered, leading to incorrect telemetry being sent to hospital IT or malicious commands being injected.",
+      "affectedComponents": [
+        "cpu_main",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring no privileges or user interaction, but can lead to high impact on the integrity of the data.",
+      "cwes": [
+        {
+          "id": "CWE-347",
+          "title": "Improper Verification of Cryptographic Signature"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with telemetry data can mislead clinical decisions, impacting patient safety and compliance with regulations.",
+      "mitigationProposals": [
+        {
+          "text": "Implement end-to-end encryption for all data in transit",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement end-to-end encryption for all data in transit",
+          "implemented": true
+        },
+        {
+          "text": "Use secure communication protocols (e.g., TLS 1.3)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Use secure communication protocols (e.g., TLS 1.3)",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ],
+      "labels": [
+        "attacktree-node"
+      ],
+      "mitigations": [
+        {
+          "text": "Implement end-to-end encryption for all data in transit",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement end-to-end encryption for all data in transit",
+          "implemented": true
+        },
+        {
+          "text": "Use secure communication protocols (e.g., TLS 1.3)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Use secure communication protocols (e.g., TLS 1.3)",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-007",
+      "name": "Configuration Tampering",
+      "category": "Tampering",
+      "description": "Unauthorized changes to configuration settings stored in the configuration store could lead to unsafe ventilation modes or alarm thresholds, directly affecting patient safety.",
+      "affectedComponents": [
+        "store_cfg",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring no privileges or user interaction, but can lead to high impact on the integrity of the configuration.",
+      "cwes": [
+        {
+          "id": "CWE-20",
+          "title": "Improper Input Validation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with configuration settings can lead to critical failures in device operation, posing severe risks to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement access controls and audit logs for configuration changes",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement access controls and audit logs for configuration changes",
+          "implemented": true
+        },
+        {
+          "text": "Use secure methods for configuration updates (e.g., signed configurations)",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use secure methods for configuration updates (e.g., signed configurations)",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement access controls and audit logs for configuration changes",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement access controls and audit logs for configuration changes",
+          "implemented": true
+        },
+        {
+          "text": "Use secure methods for configuration updates (e.g., signed configurations)",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use secure methods for configuration updates (e.g., signed configurations)",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-008",
+      "name": "Log Data Tampering",
+      "category": "Tampering",
+      "description": "Malicious actors could alter log data stored in log storage, obscuring evidence of unauthorized access or device malfunctions, which could hinder audits and investigations.",
+      "affectedComponents": [
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based with low complexity, requiring no privileges or user interaction, but can lead to high impact on the integrity of log data.",
+      "cwes": [
+        {
+          "id": "CWE-20",
+          "title": "Improper Input Validation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampering with log data can prevent detection of security incidents, impacting regulatory compliance and operational integrity.",
+      "mitigationProposals": [
+        {
+          "text": "Implement write-once logging mechanisms to prevent tampering",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement write-once logging mechanisms to prevent tampering",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit logs for integrity and anomalies",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit logs for integrity and anomalies",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement write-once logging mechanisms to prevent tampering",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement write-once logging mechanisms to prevent tampering",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit logs for integrity and anomalies",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit logs for integrity and anomalies",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-009",
+      "name": "Insufficient Audit Trail for Device Operations",
+      "category": "Repudiation",
+      "description": "Actions taken by clinicians or maintenance personnel may be disputed due to a lack of comprehensive audit logs, leading to accountability issues in clinical operations and maintenance activities.",
+      "affectedComponents": [
+        "cpu_main",
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f9",
+        "f6",
+        "f7"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 6.9,
+        "exploitability": 3.9,
+        "severity": "Medium"
+      },
+      "cvssRationale": "The threat involves potential denial of actions due to insufficient logging, which could lead to serious patient safety impacts.",
+      "cwes": [
+        {
+          "id": "CWE-1004",
+          "title": "Inadequate Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without proper audit trails, it becomes difficult to trace actions taken on the device, potentially leading to mismanagement of patient care and regulatory non-compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement cryptographically signed, append-only audit logs with secure time synchronization",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement cryptographically signed, append-only audit logs with secure time synchronization",
+          "implemented": true
+        },
+        {
+          "text": "Ensure comprehensive logging of all critical operations, including configuration changes and maintenance activities",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Ensure comprehensive logging of all critical operations, including configuration changes and maintenance activities",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement cryptographically signed, append-only audit logs with secure time synchronization",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement cryptographically signed, append-only audit logs with secure time synchronization",
+          "implemented": true
+        },
+        {
+          "text": "Ensure comprehensive logging of all critical operations, including configuration changes and maintenance activities",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Ensure comprehensive logging of all critical operations, including configuration changes and maintenance activities",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-010",
+      "name": "Tampering with Audit Logs",
+      "category": "Repudiation",
+      "description": "Audit logs may be tampered with, leading to disputes over actions taken on the device, which could undermine trust in the device's operation.",
+      "affectedComponents": [
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f6",
+        "f9"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.8,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Tampering with audit logs can critically impact the integrity of the device's operational history, leading to severe patient safety risks.",
+      "cwes": [
+        {
+          "id": "CWE-1004",
+          "title": "Inadequate Logging"
+        },
+        {
+          "id": "CWE-347",
+          "title": "Improper Verification of Cryptographic Signature"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "If logs can be tampered with, it becomes impossible to trust the recorded history of device operations, which can lead to misdiagnosis or inappropriate treatment.",
+      "mitigationProposals": [
+        {
+          "text": "Implement tamper-resistant logging mechanisms with cryptographic signatures",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement tamper-resistant logging mechanisms with cryptographic signatures",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit and verify the integrity of logs against known good states",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit and verify the integrity of logs against known good states",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement tamper-resistant logging mechanisms with cryptographic signatures",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Implement tamper-resistant logging mechanisms with cryptographic signatures",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit and verify the integrity of logs against known good states",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit and verify the integrity of logs against known good states",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-011",
+      "name": "Lack of Time Synchronization for Audit Logs",
+      "category": "Repudiation",
+      "description": "Without secure time synchronization, the timestamps on logs may be inaccurate, leading to disputes over the timing of actions taken on the device.",
+      "affectedComponents": [
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f6",
+        "f9"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 6.9,
+        "exploitability": 3.9,
+        "severity": "Medium"
+      },
+      "cvssRationale": "Inaccurate timestamps can lead to minor patient safety impacts, as it may complicate the understanding of the sequence of events.",
+      "cwes": [
+        {
+          "id": "CWE-1333",
+          "title": "Improper Handling of Time"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Inaccurate timestamps can lead to confusion in clinical decision-making and complicate investigations into device performance or incidents.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure time synchronization protocols (e.g., NTP with authentication)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure time synchronization protocols (e.g., NTP with authentication)",
+          "implemented": true
+        },
+        {
+          "text": "Ensure all components log events with synchronized timestamps",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Ensure all components log events with synchronized timestamps",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement secure time synchronization protocols (e.g., NTP with authentication)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement secure time synchronization protocols (e.g., NTP with authentication)",
+          "implemented": true
+        },
+        {
+          "text": "Ensure all components log events with synchronized timestamps",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Ensure all components log events with synchronized timestamps",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-012",
+      "name": "PHI Exposure through Log Storage",
+      "category": "Information Disclosure",
+      "description": "Internal logs stored in the Log Storage component may inadvertently contain sensitive patient information (PHI) such as alarms and log excerpts. If access controls are misconfigured, unauthorized users could gain access to these logs, leading to potential breaches of patient confidentiality.",
+      "affectedComponents": [
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The threat arises from potential unauthorized access to sensitive logs, which could lead to significant patient privacy violations.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information to an Unauthorized Actor"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to logs containing PHI can lead to significant regulatory penalties and loss of patient trust.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict access controls and role-based access to log storage",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strict access controls and role-based access to log storage",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit log access and implement logging of access attempts",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit log access and implement logging of access attempts",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement strict access controls and role-based access to log storage",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strict access controls and role-based access to log storage",
+          "implemented": true
+        },
+        {
+          "text": "Regularly audit log access and implement logging of access attempts",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly audit log access and implement logging of access attempts",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-013",
+      "name": "Telemetry Data Exposure via Network Gateway",
+      "category": "Information Disclosure",
+      "description": "Telemetry data sent from the Main Controller to the Network Communication Gateway may be intercepted if not properly secured. This data could include sensitive patient information and operational parameters, leading to unauthorized disclosure.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The risk of interception during transmission poses a significant threat to patient privacy and data integrity.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information to an Unauthorized Actor"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Exposure of telemetry data can lead to unauthorized access to sensitive patient information and operational disruption.",
+      "mitigationProposals": [
+        {
+          "text": "Ensure all telemetry data is encrypted in transit using strong protocols (e.g., TLS 1.3)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Ensure all telemetry data is encrypted in transit using strong protocols (e.g., TLS 1.3)",
+          "implemented": true
+        },
+        {
+          "text": "Implement network segmentation to limit access to sensitive data flows",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement network segmentation to limit access to sensitive data flows",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Ensure all telemetry data is encrypted in transit using strong protocols (e.g., TLS 1.3)",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Ensure all telemetry data is encrypted in transit using strong protocols (e.g., TLS 1.3)",
+          "implemented": true
+        },
+        {
+          "text": "Implement network segmentation to limit access to sensitive data flows",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement network segmentation to limit access to sensitive data flows",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-014",
+      "name": "Insecure Direct Object References in Configuration Store",
+      "category": "Information Disclosure",
+      "description": "If the Configuration Store does not properly validate access to configuration settings, unauthorized users may gain access to sensitive configuration data, potentially allowing them to manipulate device behavior.",
+      "affectedComponents": [
+        "store_cfg"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Unauthorized access to configuration settings can lead to significant operational risks and patient safety concerns.",
+      "cwes": [
+        {
+          "id": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to configuration settings can lead to device misconfiguration, impacting patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict access controls and validation checks for configuration access",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strict access controls and validation checks for configuration access",
+          "implemented": true
+        },
+        {
+          "text": "Regularly review and audit access permissions for configuration data",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly review and audit access permissions for configuration data",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement strict access controls and validation checks for configuration access",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strict access controls and validation checks for configuration access",
+          "implemented": true
+        },
+        {
+          "text": "Regularly review and audit access permissions for configuration data",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Regularly review and audit access permissions for configuration data",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-015",
+      "name": "Resource Exhaustion Attack on Network Gateway",
+      "category": "Denial of Service",
+      "description": "An attacker could flood the Network Communication Gateway with excessive API requests, leading to CPU and memory exhaustion. This could disrupt communication with hospital IT and remote services, potentially delaying critical telemetry data and impacting patient safety.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack can be executed remotely with low complexity, impacting the availability of critical services.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Disruption of communication could lead to loss of critical telemetry data, impacting clinical decisions and patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement rate limiting and backpressure handling on the gateway to mitigate excessive request flooding.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement rate limiting and backpressure handling on the gateway to mitigate excessive request flooding.",
+          "implemented": true
+        },
+        {
+          "text": "Conduct regular capacity planning and implement dynamic resource scaling to handle unexpected loads.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Conduct regular capacity planning and implement dynamic resource scaling to handle unexpected loads.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Certificates"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement rate limiting and backpressure handling on the gateway to mitigate excessive request flooding.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement rate limiting and backpressure handling on the gateway to mitigate excessive request flooding.",
+          "implemented": true
+        },
+        {
+          "text": "Conduct regular capacity planning and implement dynamic resource scaling to handle unexpected loads.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Conduct regular capacity planning and implement dynamic resource scaling to handle unexpected loads.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-016",
+      "name": "Jamming of Wireless Communication",
+      "category": "Denial of Service",
+      "description": "An attacker could jam the WLAN Communication Module, disrupting wireless telemetry connectivity. This could prevent the device from sending critical patient data to hospital IT, leading to potential delays in response to patient needs.",
+      "affectedComponents": [
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack can be executed remotely with low complexity, impacting the availability of wireless communication.",
+      "cwes": [
+        {
+          "id": "CWE-770",
+          "title": "Allocation of Resources Without Limits"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Loss of wireless telemetry could delay critical interventions, impacting patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement frequency hopping or spread spectrum techniques to mitigate the impact of jamming.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement frequency hopping or spread spectrum techniques to mitigate the impact of jamming.",
+          "implemented": true
+        },
+        {
+          "text": "Deploy redundant communication channels to ensure continued data transmission in the event of jamming.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Deploy redundant communication channels to ensure continued data transmission in the event of jamming.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [],
+      "mitigations": [
+        {
+          "text": "Implement frequency hopping or spread spectrum techniques to mitigate the impact of jamming.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement frequency hopping or spread spectrum techniques to mitigate the impact of jamming.",
+          "implemented": true
+        },
+        {
+          "text": "Deploy redundant communication channels to ensure continued data transmission in the event of jamming.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Deploy redundant communication channels to ensure continued data transmission in the event of jamming.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-017",
+      "name": "Overly Expensive Operations Leading to Service Disruption",
+      "category": "Denial of Service",
+      "description": "Certain operations, such as firmware updates or complex database queries, may take significant time and resources. If these operations are triggered excessively, they could exhaust system resources, leading to delays in critical operations like ventilation control.",
+      "affectedComponents": [
+        "cpu_main",
+        "store_fw"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack can be executed remotely with low complexity, impacting the availability of critical device functions.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Delays in firmware updates or configuration changes could lead to prolonged exposure to vulnerabilities or incorrect device settings, impacting patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement timeouts and limits on the duration of operations to prevent resource exhaustion.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement timeouts and limits on the duration of operations to prevent resource exhaustion.",
+          "implemented": true
+        },
+        {
+          "text": "Use asynchronous processing for expensive operations to ensure the main control loop remains responsive.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use asynchronous processing for expensive operations to ensure the main control loop remains responsive.",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Packages"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        }
+      ],
+      "labels": [
+        "attacktree-node"
+      ],
+      "mitigations": [
+        {
+          "text": "Implement timeouts and limits on the duration of operations to prevent resource exhaustion.",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement timeouts and limits on the duration of operations to prevent resource exhaustion.",
+          "implemented": true
+        },
+        {
+          "text": "Use asynchronous processing for expensive operations to ensure the main control loop remains responsive.",
+          "level": "leading",
+          "aiGenerated": true,
+          "name": "Use asynchronous processing for expensive operations to ensure the main control loop remains responsive.",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-018",
+      "name": "Insecure Debug Interfaces",
+      "category": "Elevation of Privilege",
+      "description": "The USB Maintenance Port and Legacy RS-232 Port may allow unauthorized access to sensitive device functions if service credentials are not properly enforced. Attackers could exploit these interfaces to gain elevated privileges and manipulate device operations.",
+      "affectedComponents": [
+        "port_usb",
+        "port_rs232"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f11"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based (AV:N), requiring low complexity (AC:L) and low privileges (PR:L) to exploit the debug interfaces, which could lead to serious impacts on patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to maintenance interfaces could lead to manipulation of device settings, potentially endangering patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strong authentication mechanisms for maintenance interfaces",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strong authentication mechanisms for maintenance interfaces",
+          "implemented": true
+        },
+        {
+          "text": "Limit access to maintenance interfaces to authorized personnel only",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Limit access to maintenance interfaces to authorized personnel only",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [],
+      "mitigations": [
+        {
+          "text": "Implement strong authentication mechanisms for maintenance interfaces",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement strong authentication mechanisms for maintenance interfaces",
+          "implemented": true
+        },
+        {
+          "text": "Limit access to maintenance interfaces to authorized personnel only",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Limit access to maintenance interfaces to authorized personnel only",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-019",
+      "name": "Role and Permission Misconfiguration",
+      "category": "Elevation of Privilege",
+      "description": "Improperly configured roles and permissions for clinician and administrative accounts could allow unauthorized users to access sensitive functionality, leading to potential misuse of device settings.",
+      "affectedComponents": [
+        "ui_touch",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f1",
+        "f2"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based (AV:N) with low complexity (AC:L) and requires low privileges (PR:L) to exploit misconfigured roles, leading to serious impacts on patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Improper role configurations can lead to unauthorized access to critical device functionalities, posing risks to patient safety and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Conduct regular audits of user roles and permissions",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Conduct regular audits of user roles and permissions",
+          "implemented": true
+        },
+        {
+          "text": "Implement strict role-based access control (RBAC) with function-level authorization checks",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement strict role-based access control (RBAC) with function-level authorization checks",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Command Channel"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Conduct regular audits of user roles and permissions",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Conduct regular audits of user roles and permissions",
+          "implemented": true
+        },
+        {
+          "text": "Implement strict role-based access control (RBAC) with function-level authorization checks",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Implement strict role-based access control (RBAC) with function-level authorization checks",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-AI-020",
+      "name": "Insecure Direct Object References",
+      "category": "Elevation of Privilege",
+      "description": "Improper access controls on sensitive data flows, such as configuration settings and logs, could allow unauthorized users to access or modify these resources, leading to privilege escalation.",
+      "affectedComponents": [
+        "store_cfg",
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f8",
+        "f9"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 2.8,
+        "severity": "High"
+      },
+      "cvssRationale": "The attack vector is network-based (AV:N), with low complexity (AC:L) and low privileges (PR:L) required to exploit direct object references, leading to serious impacts on patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-639",
+          "title": "Authorization Bypass Through User-Controlled Key"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized access to sensitive configuration and log data could lead to manipulation of device behavior, posing risks to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Implement access controls and validation for all data flows",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement access controls and validation for all data flows",
+          "implemented": true
+        },
+        {
+          "text": "Employ function-level authorization checks for sensitive operations",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Employ function-level authorization checks for sensitive operations",
+          "implemented": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration Data"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ],
+      "mitigations": [
+        {
+          "text": "Implement access controls and validation for all data flows",
+          "level": "foundational",
+          "aiGenerated": true,
+          "name": "Implement access controls and validation for all data flows",
+          "implemented": true
+        },
+        {
+          "text": "Employ function-level authorization checks for sensitive operations",
+          "level": "intermediate",
+          "aiGenerated": true,
+          "name": "Employ function-level authorization checks for sensitive operations",
+          "implemented": true
+        }
+      ],
+      "mitigationImplemented": true
+    },
+    {
+      "id": "TID-115",
+      "name": "Firmware/Data Extraction via Hardware Interface",
+      "category": "Information Disclosure",
+      "description": "Unprotected programming or debugging interfaces may be used to extract device firmware, exposing it to reverse engineering that may reveal proprietary information, other exploitable vulnerabilities, or security-sensitive data stored in the firmware (such as keys and passwords). Examples include the Joint Test Action Group (JTAG) interface.",
+      "patientSafetyImpact": "None",
+      "affectedComponents": [
+        "Firmware interface"
+      ],
+      "affectedDataFlows": [
+        "Firmware extraction"
+      ],
+      "mitigationImplemented": true,
+      "mitigationProposals": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Disable Physical Development and Debugging Ports"
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Engage Hardware Readout Protection Mechanisms"
+        }
+      ],
+      "mitigations": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Disable Physical Development and Debugging Ports"
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Engage Hardware Readout Protection Mechanisms"
+        }
+      ],
+      "cwes": [
+        {
+          "id": "CWE-1299",
+          "title": "CWE-1299: Missing Protection Mechanism for Alternate Hardware Interface",
+          "url": "https://cwe.mitre.org/data/definitions/1299.html",
+          "description": "The lack of protections on alternate paths to access control-protected assets (such as unprotected shadow registers and other external facing unguarded interfaces) allows an attacker to bypass existing protections to the asset that are only performed against the primary path."
+        },
+        {
+          "id": "CWE-1191",
+          "title": "CWE-1191: On-Chip Debug and Test Interface With Improper Access Control",
+          "url": "https://cwe.mitre.org/data/definitions/1191.html",
+          "description": "The chip does not implement or does not correctly perform access control to check whether users are authorized to access internal registers and test modes through the physical debug/test interface."
+        }
+      ],
+      "labels": [
+        "EMB3ED"
+      ],
+      "severity": "Medium",
+      "riskRating": "Medium",
+      "cvss": {
+        "severity": "High",
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 7.0,
+        "exploitability": 0.9
+      },
+      "cvssRationale": "Physical access to the device allows for exploitation of debugging interfaces, which can lead to extraction of sensitive firmware data with moderate attack complexity and no user interaction required."
+    },
+    {
+      "id": "TID-116",
+      "name": "Latent Privileged Access Port",
+      "category": "Elevation of Privilege",
+      "description": "If a device has a latent user access port, it may be possible for attackers to leverage physical access to obtain privileges that were not accounted for when considering software or remote access controls.",
+      "patientSafetyImpact": "None",
+      "affectedComponents": [
+        "Access port"
+      ],
+      "affectedDataFlows": [
+        "User access privileges"
+      ],
+      "mitigationImplemented": true,
+      "mitigationProposals": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Disable Physical Development and Debugging Ports"
+        }
+      ],
+      "mitigations": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Disable Physical Development and Debugging Ports"
+        }
+      ],
+      "cwes": [
+        {
+          "id": "CWE-1299",
+          "title": "CWE-1299: Missing Protection Mechanism for Alternate Hardware Interface",
+          "url": "https://cwe.mitre.org/data/definitions/1299.html",
+          "description": "The lack of protections on alternate paths to access control-protected assets (such as unprotected shadow registers and other external facing unguarded interfaces) allows an attacker to bypass existing protections to the asset that are only performed against the primary path."
+        },
+        {
+          "id": "CWE-1191",
+          "title": "CWE-1191: On-Chip Debug and Test Interface With Improper Access Control",
+          "url": "https://cwe.mitre.org/data/definitions/1191.html",
+          "description": "The chip does not implement or does not correctly perform access control to check whether users are authorized to access internal registers and test modes through the physical debug/test interface."
+        }
+      ],
+      "labels": [
+        "EMB3ED"
+      ],
+      "severity": "Medium",
+      "riskRating": "Medium",
+      "cvss": {
+        "severity": "High",
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 7.0,
+        "exploitability": 0.9
+      },
+      "cvssRationale": "Exploitation is possible through physical access to a latent user port, allowing unauthorized privilege escalation with moderate complexity and no user interaction needed."
+    },
+    {
+      "id": "TID-119",
+      "name": "Latent Hardware Debug Port Allows Memory/Code Manipulation",
+      "category": "Information Disclosure",
+      "description": "Hardware debugging ports (e.g., JTAG, SWD, etc.) oftentimes have high privileges or direct access to the running device's memory and integrated hardware. By leveraging one of these hardware debugging ports, an adversary may be able to read memory values from the device, change the value of a section of memory during runtime, or control the execution of code on the processor. This can give threat actors increased privileges on the device or bypass other security protections.",
+      "patientSafetyImpact": "None",
+      "affectedComponents": [
+        "Hardware debug port"
+      ],
+      "affectedDataFlows": [
+        "Memory manipulation"
+      ],
+      "mitigationImplemented": true,
+      "mitigationProposals": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Disable Physical Development and Debugging Ports"
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Engage Hardware Readout Protection Mechanisms"
+        }
+      ],
+      "mitigations": [
+        {
+          "id": "MID-057",
+          "text": "Disable Physical Development and Debugging Ports",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Disable Physical Development and Debugging Ports"
+        },
+        {
+          "id": "MID-058",
+          "text": "Engage Hardware Readout Protection Mechanisms",
+          "level": "foundational",
+          "implemented": true,
+          "name": "Engage Hardware Readout Protection Mechanisms"
+        }
+      ],
+      "cwes": [
+        {
+          "id": "CWE-1191",
+          "title": "CWE-1191: On-Chip Debug and Test Interface With Improper Access Control",
+          "url": "https://cwe.mitre.org/data/definitions/1191.html",
+          "description": "The chip does not implement or does not correctly perform access control to check whether users are authorized to access internal registers and test modes through the physical debug/test interface."
+        }
+      ],
+      "labels": [
+        "EMB3ED"
+      ],
+      "severity": "High",
+      "riskRating": "High",
+      "cvss": {
+        "severity": "High",
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 7.0,
+        "exploitability": 0.9
+      },
+      "cvssRationale": "Physical access to hardware debug ports allows attackers to manipulate memory and control code execution, posing a significant threat with low complexity and no user interaction required."
+    }
+  ],
+  "attackTrees": [
+    {
+      "id": "ATID-AI-005",
+      "threatId": "TID-AI-005",
+      "title": "Tamper with Firmware Update",
+      "root": {
+        "id": "ATID-AI-005-1",
+        "label": "Tamper with firmware update during transmission",
+        "type": "OR",
+        "children": [
+          {
+            "id": "ATID-AI-005-1-1",
+            "label": "Intercept firmware update over USB port",
+            "type": "LEAF",
+            "notes": "Attacker connects to USB Maintenance Port to access firmware updates.",
+            "mitigations": [
+              {
+                "id": null,
+                "name": "Disable USB port access in operational mode"
+              }
+            ],
+            "cvss": {
+              "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "baseScore": 8.6,
+              "exploitability": 2.5,
+              "severity": "High"
+            },
+            "cvssRationale": "Local physical access required to exploit the USB port vulnerability.",
+            "references": [
+              {
+                "type": "CWE",
+                "id": "CWE-94",
+                "title": "Code Injection",
+                "url": "https://cwe.mitre.org/data/definitions/94.html"
+              }
+            ],
+            "associatedThreatIds": [
+              "TID-AI-003",
+              "TID-AI-005",
+              "TID-AI-017"
+            ]
+          },
+          {
+            "id": "ATID-AI-005-1-2",
+            "label": "Manipulate over-the-air update via network",
+            "type": "LEAF",
+            "notes": "Attacker uses network access to modify firmware update before it reaches the device.",
+            "mitigations": [
+              {
+                "id": null,
+                "name": "Implement mutual TLS for firmware updates"
+              },
+              {
+                "id": null,
+                "name": "Use integrity checks on firmware packages"
+              }
+            ],
+            "cvss": {
+              "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "baseScore": 9.3,
+              "exploitability": 3.9,
+              "severity": "Critical"
+            },
+            "cvssRationale": "Network access required, but mitigated by securing firmware updates.",
+            "references": [
+              {
+                "type": "CWE",
+                "id": "CWE-494",
+                "title": "Download of Code Without Integrity Check",
+                "url": "https://cwe.mitre.org/data/definitions/494.html"
+              }
+            ],
+            "associatedThreatIds": [
+              "TID-AI-001",
+              "TID-AI-002",
+              "TID-AI-003"
+            ]
+          }
+        ],
+        "associatedThreatIds": [
+          "TID-AI-003",
+          "TID-AI-005",
+          "TID-AI-006"
+        ]
+      }
+    },
+    {
+      "id": "ATID-AI-004",
+      "threatId": "TID-AI-004",
+      "title": "Unauthorized Access via Token Theft and Forgery",
+      "root": {
+        "id": "ATID-AI-004-ROOT",
+        "label": "Gain unauthorized access to hospital IT using stolen or forged tokens",
+        "type": "OR",
+        "children": [
+          {
+            "id": "ATID-AI-004-PATH1",
+            "label": "Steal valid authentication token from network traffic",
+            "type": "LEAF",
+            "notes": "Capture tokens transmitted over unsecured channels.",
+            "mitigations": [
+              {
+                "id": null,
+                "name": "Implement mutual TLS for all network communications"
+              },
+              {
+                "id": null,
+                "name": "Use token expiration and rotation policies"
+              }
+            ],
+            "cvss": {
+              "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "baseScore": 9.3,
+              "exploitability": 3.9,
+              "severity": "Critical"
+            },
+            "cvssRationale": "Remote network access, low complexity, allows high impact through unauthorized access to sensitive data.",
+            "references": [
+              {
+                "type": "CWE",
+                "id": "CWE-287",
+                "title": "Improper Authentication",
+                "url": "https://cwe.mitre.org/data/definitions/287.html"
+              }
+            ],
+            "associatedThreatIds": [
+              "TID-AI-001",
+              "TID-AI-002",
+              "TID-AI-004"
+            ]
+          },
+          {
+            "id": "ATID-AI-004-PATH2",
+            "label": "Forge authentication token using stolen device keys",
+            "type": "LEAF",
+            "notes": "Generate valid tokens by compromising device keys.",
+            "mitigations": [
+              {
+                "id": null,
+                "name": "Secure storage of device keys using HSM"
+              },
+              {
+                "id": null,
+                "name": "Implement strict access controls for key management"
+              }
+            ],
+            "cvss": {
+              "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "baseScore": 7.2,
+              "exploitability": 0.7,
+              "severity": "High"
+            },
+            "cvssRationale": "Remote network access, high complexity due to key compromise, allows high impact through unauthorized access to sensitive data.",
+            "references": [
+              {
+                "type": "CWE",
+                "id": "CWE-347",
+                "title": "Insufficient Verification of Data Authenticity",
+                "url": "https://cwe.mitre.org/data/definitions/347.html"
+              }
+            ],
+            "associatedThreatIds": [
+              "TID-AI-004",
+              "TID-AI-009"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "killChains": [
+    {
+      "id": "kill-chain-TID-AI-004",
+      "title": "Token Theft and Forgery in Medical Device Ecosystem",
+      "stages": [
+        {
+          "name": "Reconnaissance",
+          "description": "The attacker surveys the network architecture to identify communication pathways between the Network Communication Gateway and hospital IT. They gather information on services and potential vulnerabilities in authentication mechanisms.",
+          "detections": [
+            "Port scan detected on medical device network segment",
+            "Unusual DNS queries for device management endpoints",
+            "Repeated failed authentication attempts from external IP"
+          ],
+          "mitigations": [
+            "Network segmentation isolating medical devices",
+            "Disable unnecessary services and ports",
+            "Monitor and alert on reconnaissance patterns"
+          ],
+          "preconditions": [],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1595",
+              "title": "Active Scanning",
+              "url": "https://attack.mitre.org/techniques/T1595"
+            },
+            {
+              "id": "T1592",
+              "title": "Gather Victim Host Information",
+              "url": "https://attack.mitre.org/techniques/T1592"
+            }
+          ],
+          "narrative": "The attacker quietly observes the network, mapping out the communication paths and looking for weaknesses. They note the authentication methods in use, identifying potential points of entry for future attacks.",
+          "transition": "With valuable information on the network structure, the attacker can now prepare a tailored exploit to steal authentication tokens.",
+          "defenderPerspective": "Watch for unusual scanning activities or failed login attempts that might indicate someone probing the network for vulnerabilities.",
+          "criticalMoment": "The moment the attacker identifies a specific vulnerability that could be exploited for token theft.",
+          "temporal": {
+            "estimatedDuration": "1-2 hours",
+            "dwellTime": "Minutes to hours",
+            "detectionWindow": "Active scanning events",
+            "speedFactors": [
+              "requires manual research",
+              "automation available"
+            ]
+          },
+          "impact": {
+            "riskScore": 7,
+            "impactTypes": [
+              "confidentiality",
+              "integrity"
+            ],
+            "patientSafetyImpact": "Minor"
+          },
+          "abstraction": {
+            "executive": "An attacker may gather intelligence about the network setup and authentication processes, creating a pathway for unauthorized access that can compromise sensitive patient data.",
+            "operational": "Security teams should monitor for reconnaissance patterns, particularly unusual port scans or repeated failed authentication attempts, indicating potential probing by an attacker.",
+            "technical": "Detect any active scanning activities using SIEM tools to analyze logs for unusual patterns, such as numerous failed logins or unexpected service queries from external sources."
+          },
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        },
+        {
+          "name": "Weaponization",
+          "description": "The attacker prepares an exploit to steal authentication tokens by crafting a malicious payload that targets the identified authentication weaknesses.",
+          "detections": [
+            "Malformed packet signatures matching exploit patterns",
+            "Threat intelligence match on known exploit code"
+          ],
+          "mitigations": [
+            "Patch known CVEs in device firmware",
+            "Subscribe to vendor security bulletins",
+            "Deploy threat intelligence feeds"
+          ],
+          "preconditions": [
+            "Reconnaissance phase completed with identified vulnerabilities"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1587",
+              "title": "Develop Capabilities",
+              "url": "https://attack.mitre.org/techniques/T1587"
+            },
+            {
+              "id": "T1588",
+              "title": "Obtain Capabilities",
+              "url": "https://attack.mitre.org/techniques/T1588"
+            }
+          ],
+          "narrative": "Having identified the vulnerabilities, the attacker crafts a specific payload designed to exploit the token authentication mechanism. This payload is tailored to bypass security checks and extract tokens from the communications.",
+          "transition": "With the weaponization complete, the attacker is now ready to deliver the malicious payload to the target system.",
+          "defenderPerspective": "Look for unusual traffic patterns that might indicate the creation of malicious payloads or attempts to exploit known vulnerabilities.",
+          "criticalMoment": "The moment the attacker generates the exploit, enabling the next phase of delivery.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "N/A",
+            "detectionWindow": "During payload creation",
+            "speedFactors": [
+              "automation available"
+            ]
+          },
+          "impact": {
+            "riskScore": 8,
+            "impactTypes": [
+              "confidentiality",
+              "integrity"
+            ],
+            "patientSafetyImpact": "Minor"
+          },
+          "abstraction": {
+            "executive": "The development of a malicious payload could lead to the unauthorized access of sensitive data, elevating the risk of data breaches and compliance violations.",
+            "operational": "Monitor for signs of exploit development, particularly if there are indications of unusual traffic or unexpected requests to the authentication service.",
+            "technical": "Analyze logs and traffic patterns for indicators of exploit development, such as signature matches for known vulnerabilities or abnormal request behaviors."
+          },
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        },
+        {
+          "name": "Delivery",
+          "description": "The attacker transmits the crafted payload to the Network Communication Gateway via insecure channels, possibly exploiting the identified weaknesses in the authentication processes.",
+          "detections": [
+            "Unexpected BLE connection to medical device",
+            "Unusual data volume on device control channel",
+            "USB device insertion on clinical workstation"
+          ],
+          "mitigations": [
+            "BLE pairing and bonding requirements",
+            "Network allowlist for authorized connections",
+            "USB port restrictions on medical workstations"
+          ],
+          "preconditions": [
+            "Weaponization phase completed with a functional payload"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1566",
+              "title": "Phishing",
+              "url": "https://attack.mitre.org/techniques/T1566"
+            },
+            {
+              "id": "T1091",
+              "title": "Replication Through Removable Media",
+              "url": "https://attack.mitre.org/techniques/T1091"
+            }
+          ],
+          "narrative": "The attacker deploys the payload through the network, seeking to exploit the vulnerabilities in the communication protocols. They carefully select the method of delivery to maximize the chance of success.",
+          "transition": "Once the payload is delivered, it will facilitate the next stage of exploitation—allowing the attacker to manipulate or intercept tokens.",
+          "defenderPerspective": "Be vigilant for any unauthorized connections or unusual data transmissions that could indicate a payload delivery attempt.",
+          "criticalMoment": "The moment the payload is successfully delivered to the target system, marking the transition to exploitation.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "N/A",
+            "detectionWindow": "During payload transmission",
+            "speedFactors": [
+              "depends on user interaction",
+              "automation available"
+            ]
+          },
+          "impact": {
+            "riskScore": 8,
+            "impactTypes": [
+              "confidentiality",
+              "integrity"
+            ],
+            "patientSafetyImpact": "Minor"
+          },
+          "abstraction": {
+            "executive": "The delivery of the malicious payload could result in unauthorized access to sensitive patient information, potentially leading to severe compliance issues.",
+            "operational": "Security teams should monitor for abnormal traffic patterns or unauthorized communication attempts that could indicate a payload delivery.",
+            "technical": "Implement network monitoring to detect unusual connection attempts or data transfers that indicate a potential payload delivery."
+          },
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        },
+        {
+          "name": "Exploitation",
+          "description": "The attacker executes the payload, targeting the vulnerabilities in the authentication process to steal or forge authentication tokens.",
+          "detections": [
+            "Abnormal memory access pattern detected",
+            "Failed authentication followed by successful access",
+            "Command injection in API request"
+          ],
+          "mitigations": [
+            "Input validation and sanitization",
+            "Memory protection (ASLR, DEP, stack canaries)",
+            "Application sandboxing"
+          ],
+          "preconditions": [
+            "Delivery phase completed with the payload on the target system"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1068",
+              "title": "Exploitation for Privilege Escalation",
+              "url": "https://attack.mitre.org/techniques/T1068"
+            },
+            {
+              "id": "T1190",
+              "title": "Exploit Public-Facing Application",
+              "url": "https://attack.mitre.org/techniques/T1190"
+            }
+          ],
+          "narrative": "Upon executing the payload, the attacker interfaces with the authentication token system, stealing valid tokens or crafting new, unauthorized ones. This grants them access to the network as if they were an authorized user.",
+          "transition": "With the tokens acquired, the attacker can now proceed to establish control over the network and access sensitive data.",
+          "defenderPerspective": "Watch for signs of abnormal access patterns, especially if there are failed authentication attempts followed by an unexpected successful login.",
+          "criticalMoment": "The moment tokens are successfully stolen or forged, enabling the attacker to gain unauthorized access.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "Seconds to minutes",
+            "detectionWindow": "Immediately following exploitation",
+            "speedFactors": [
+              "automation available",
+              "depends on user interaction"
+            ]
+          },
+          "impact": {
+            "riskScore": 9,
+            "impactTypes": [
+              "confidentiality",
+              "integrity",
+              "availability"
+            ],
+            "patientSafetyImpact": "Major"
+          },
+          "abstraction": {
+            "executive": "The exploitation of authentication mechanisms can lead to significant data breaches, jeopardizing patient safety and compliance with healthcare regulations.",
+            "operational": "Security operations should closely monitor for unusual access patterns that could indicate exploitation of authentication vulnerabilities.",
+            "technical": "Detect any command injection attempts or abnormal memory access through application logs and SIEM systems to identify exploitation of vulnerabilities."
+          },
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [
+              "asset-asset_keys"
+            ],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        },
+        {
+          "name": "Installation",
+          "description": "The attacker may install persistence mechanisms, such as backdoors, to maintain access to the network even if the initial exploit is detected and removed.",
+          "detections": [
+            "Unauthorized firmware flash detected",
+            "New persistent process or service created",
+            "Boot integrity check failure"
+          ],
+          "mitigations": [
+            "Code signing verification before execution",
+            "Secure boot and measured boot",
+            "Firmware rollback protection"
+          ],
+          "preconditions": [
+            "Successful exploitation and access to the network"
+          ],
+          "effects": [],
+          "confidence": "Medium",
+          "attckTechniques": [
+            {
+              "id": "T1547",
+              "title": "Boot or Logon Autostart Execution",
+              "url": "https://attack.mitre.org/techniques/T1547"
+            },
+            {
+              "id": "T1542",
+              "title": "Pre-OS Boot",
+              "url": "https://attack.mitre.org/techniques/T1542"
+            }
+          ],
+          "narrative": "To ensure long-term access, the attacker installs a backdoor that allows them to return to the system at will. They configure it to blend in with normal operations, minimizing detection risk.",
+          "transition": "This persistence allows the attacker to return to exploit the system further, even after defenses are strengthened.",
+          "defenderPerspective": "Look for any new processes or services being installed that are not part of standard operations, as this could indicate an attempt to establish persistence.",
+          "criticalMoment": "The moment a backdoor or persistence mechanism is installed, solidifying the attacker's foothold in the network.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "Hours to days",
+            "detectionWindow": "Immediately following installation",
+            "speedFactors": [
+              "automation available",
+              "requires manual intervention"
+            ]
+          },
+          "impact": {
+            "riskScore": 7,
+            "impactTypes": [
+              "confidentiality",
+              "integrity",
+              "availability"
+            ],
+            "patientSafetyImpact": "Major"
+          },
+          "abstraction": {
+            "executive": "Establishing persistence within the system can lead to ongoing unauthorized access, threatening the integrity of sensitive patient data and device functionality.",
+            "operational": "Monitor for any new services or processes that appear out of the ordinary, as they can indicate the installation of persistence mechanisms.",
+            "technical": "Analyze service logs and process monitoring tools to detect unauthorized installations or modifications that could signify persistence efforts."
+          },
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        },
+        {
+          "name": "Command and Control",
+          "description": "The attacker establishes a command and control channel to maintain communication with the compromised network, allowing for ongoing manipulation of the system.",
+          "notApplicableReason": "Attack is fully local; no external C2 infrastructure required",
+          "detections": [],
+          "mitigations": [],
+          "preconditions": [],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [],
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        },
+        {
+          "name": "Actions on Objectives",
+          "description": "The attacker utilizes stolen tokens to access sensitive data and manipulate device settings, potentially compromising patient safety.",
+          "detections": [
+            "Large data transfer to external destination",
+            "Therapy parameter modification outside safe bounds",
+            "Device functional safety alarms triggered"
+          ],
+          "mitigations": [
+            "Data loss prevention (DLP) controls",
+            "Safety interlocks and bounds checking",
+            "Tamper-evident logging (append-only, remote)"
+          ],
+          "preconditions": [
+            "Tokens have been successfully stolen and access is established"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1485",
+              "title": "Data Destruction",
+              "url": "https://attack.mitre.org/techniques/T1485"
+            },
+            {
+              "id": "T1565",
+              "title": "Data Manipulation",
+              "url": "https://attack.mitre.org/techniques/T1565"
+            },
+            {
+              "id": "T1486",
+              "title": "Data Encrypted for Impact",
+              "url": "https://attack.mitre.org/techniques/T1486"
+            }
+          ],
+          "narrative": "Now in control, the attacker begins to manipulate device settings and exfiltrate sensitive patient data at will, posing a direct threat to patient safety and data integrity.",
+          "transition": "This stage could lead to critical patient safety incidents or significant data breaches, depending on the attacker's goals.",
+          "defenderPerspective": "Monitor for any unauthorized changes to device configurations or abnormal data transfers indicating potential data exfiltration.",
+          "criticalMoment": "The moment the attacker successfully accesses sensitive data or modifies device settings, confirming their control over the system.",
+          "temporal": {
+            "estimatedDuration": "Ongoing",
+            "dwellTime": "Days to weeks",
+            "detectionWindow": "During unauthorized data access or manipulation actions",
+            "speedFactors": [
+              "depends on user interaction",
+              "automation available"
+            ]
+          },
+          "impact": {
+            "riskScore": 10,
+            "impactTypes": [
+              "confidentiality",
+              "integrity",
+              "availability",
+              "safety"
+            ],
+            "patientSafetyImpact": "Critical"
+          },
+          "abstraction": {
+            "executive": "The attacker’s actions can lead to severe breaches of patient confidentiality and safety, necessitating immediate response to mitigate damage.",
+            "operational": "Security operations should prioritize monitoring for unauthorized changes and data transfers that could indicate compromised device integrity.",
+            "technical": "Implement strict access controls and real-time monitoring to detect any unauthorized commands or data transfers that could signify malicious activities."
+          },
+          "graphRefs": {
+            "components": [
+              "component-gw_net",
+              "component-hospital_it"
+            ],
+            "assets": [
+              "asset-asset_patientdata"
+            ],
+            "dataFlows": [
+              "flow-f6"
+            ]
+          }
+        }
+      ],
+      "threatId": "TID-AI-004"
+    },
+    {
+      "id": "kill-chain-firmware-update-tampering",
+      "title": "Firmware Update Tampering",
+      "stages": [
+        {
+          "name": "Reconnaissance",
+          "description": "The attacker gathers information about the firmware update process and identifies the communication channels used for updates.",
+          "detections": [
+            "Unusual DNS queries for firmware update servers",
+            "Port scan detected on firmware storage network segment"
+          ],
+          "mitigations": [
+            "Network segmentation isolating firmware storage",
+            "Monitor and alert on reconnaissance patterns"
+          ],
+          "preconditions": [],
+          "effects": [],
+          "confidence": "Medium",
+          "attckTechniques": [
+            {
+              "id": "T1595",
+              "title": "Active Scanning",
+              "url": "https://attack.mitre.org/techniques/T1595"
+            }
+          ],
+          "narrative": "The attacker patiently observes network traffic and identifies vulnerable endpoints that handle firmware updates. They take note of the update server's location and any potential weaknesses in the communication protocols.",
+          "transition": "This knowledge enables the attacker to formulate a plan to intercept firmware update communications.",
+          "defenderPerspective": "Defenders should monitor network traffic patterns for any anomalies that indicate probing or scanning for vulnerabilities.",
+          "criticalMoment": "The moment the attacker identifies a flaw in the firmware update process, allowing for the interception of communications.",
+          "temporal": {
+            "estimatedDuration": "1-2 days",
+            "dwellTime": "1-3 days",
+            "detectionWindow": "During initial scanning activities",
+            "speedFactors": [
+              "manual research",
+              "automation available"
+            ]
+          },
+          "impact": {
+            "riskScore": 5,
+            "impactTypes": [
+              "confidentiality",
+              "integrity"
+            ],
+            "patientSafetyImpact": "Major"
+          },
+          "abstraction": {
+            "executive": "A potential risk exists in the firmware update process, where an attacker could exploit vulnerabilities to tamper with critical software updates, jeopardizing patient safety.",
+            "operational": "Monitor for unusual scanning activities or anomalies in network traffic that may indicate reconnaissance efforts targeting firmware update endpoints.",
+            "technical": "Look for traffic patterns that deviate from expected behaviors, especially around firmware update URLs or ports. Implement logging and alerting mechanisms to capture potential reconnaissance attempts."
+          },
+          "graphRefs": {
+            "components": [
+              "component-store_fw",
+              "component-gw_net",
+              "component-cpu_main"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        },
+        {
+          "name": "Weaponization",
+          "description": "The attacker develops a malicious firmware update that can be delivered via the identified communication channels.",
+          "detections": [
+            "Malformed packet signatures matching exploit patterns"
+          ],
+          "mitigations": [
+            "Patch known vulnerabilities in firmware update mechanisms",
+            "Implement strict validation checks for firmware authenticity"
+          ],
+          "preconditions": [
+            "Reconnaissance stage completed"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1587",
+              "title": "Develop Capabilities",
+              "url": "https://attack.mitre.org/techniques/T1587"
+            }
+          ],
+          "narrative": "The attacker crafts a deceptive firmware update that mimics legitimate versions, embedding malicious code that will allow them to control the device once installed. They prepare for deployment through the communication channels identified earlier.",
+          "transition": "This crafted payload will be delivered to the device via the communication channel, leading to the next stage.",
+          "defenderPerspective": "Defenders should be vigilant for any changes in firmware package signatures and unusual traffic patterns leading to firmware storage.",
+          "criticalMoment": "The moment the malicious firmware is ready for delivery, the risk of successful exploitation increases significantly.",
+          "temporal": {
+            "estimatedDuration": "1-2 days",
+            "dwellTime": "1-3 days",
+            "detectionWindow": "When new firmware packages are uploaded",
+            "speedFactors": [
+              "requires manual crafting",
+              "automation available"
+            ]
+          },
+          "impact": {
+            "riskScore": 7,
+            "impactTypes": [
+              "integrity"
+            ],
+            "patientSafetyImpact": "Critical"
+          },
+          "abstraction": {
+            "executive": "The creation of malicious firmware poses a significant risk, as it may compromise the device's functionality and endanger patient safety.",
+            "operational": "Monitor for unusual firmware uploads and validate the integrity of firmware packages against known signatures.",
+            "technical": "Use hashing and cryptographic signing to validate firmware integrity before installation. Analyze firmware for known vulnerabilities that can be exploited."
+          },
+          "graphRefs": {
+            "components": [
+              "component-store_fw",
+              "component-cpu_main"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        },
+        {
+          "name": "Delivery",
+          "description": "The attacker delivers the crafted malicious firmware to the target device via the identified update mechanism.",
+          "detections": [
+            "Unexpected firmware update requests from unauthorized sources",
+            "High volume of traffic directed to firmware storage"
+          ],
+          "mitigations": [
+            "Implement strict access controls for firmware update endpoints",
+            "Use encrypted channels for firmware updates"
+          ],
+          "preconditions": [
+            "Weaponization stage completed"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1566",
+              "title": "Phishing",
+              "url": "https://attack.mitre.org/techniques/T1566"
+            }
+          ],
+          "narrative": "The attacker initiates a firmware update request, cleverly masquerading as an authorized entity, and successfully transmits the malicious firmware to the device. They anticipate the firmware will be installed without raising alarms.",
+          "transition": "The delivery of the malicious firmware sets the stage for the exploitation of the device's update mechanism.",
+          "defenderPerspective": "Watch for any unauthorized firmware update requests and monitor traffic patterns to firmware storage for anomalies.",
+          "criticalMoment": "The moment the malicious firmware package is sent to the target device, marking the transition from delivery to potential exploitation.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "Hours",
+            "detectionWindow": "During the firmware update process",
+            "speedFactors": [
+              "requires network access",
+              "depends on service authentication"
+            ]
+          },
+          "impact": {
+            "riskScore": 8,
+            "impactTypes": [
+              "integrity"
+            ],
+            "patientSafetyImpact": "Critical"
+          },
+          "abstraction": {
+            "executive": "The delivery of malicious firmware can lead to severe integrity issues, potentially compromising patient safety and trust in the medical device.",
+            "operational": "Implement access controls and monitor for unauthorized update requests to mitigate risks during the firmware delivery process.",
+            "technical": "Analyze incoming firmware update requests for authenticity and validate signatures against known good firmware to prevent unauthorized installations."
+          },
+          "graphRefs": {
+            "components": [
+              "component-store_fw",
+              "component-cpu_main"
+            ],
+            "assets": [
+              "asset-asset_fw"
+            ],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        },
+        {
+          "name": "Exploitation",
+          "description": "The attacker exploits the update process to install the malicious firmware on the device.",
+          "detections": [
+            "Unauthorized firmware installation detected",
+            "Firmware integrity check failure"
+          ],
+          "mitigations": [
+            "Implement firmware integrity checks during installation",
+            "Enable security alerts for unauthorized changes"
+          ],
+          "preconditions": [
+            "Delivery stage completed"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1190",
+              "title": "Exploit Public-Facing Application",
+              "url": "https://attack.mitre.org/techniques/T1190"
+            }
+          ],
+          "narrative": "The attacker successfully installs the malicious firmware, gaining control over the device's operations and potentially altering critical functionalities. They relish the thought of undetected manipulation.",
+          "transition": "Once the firmware is exploited, the attacker has a foothold within the device, allowing for further actions such as command and control.",
+          "defenderPerspective": "Defenders should look for integrity check failures and unauthorized changes to firmware, which may indicate exploitation.",
+          "criticalMoment": "The moment the malicious firmware is successfully installed, granting the attacker control over the device.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "Minutes",
+            "detectionWindow": "During firmware installation",
+            "speedFactors": [
+              "depends on device responsiveness",
+              "requires firmware verification"
+            ]
+          },
+          "impact": {
+            "riskScore": 9,
+            "impactTypes": [
+              "integrity",
+              "availability"
+            ],
+            "patientSafetyImpact": "Critical"
+          },
+          "abstraction": {
+            "executive": "Exploitation of the firmware update process can severely compromise device integrity, posing a critical threat to patient safety and operational reliability.",
+            "operational": "Monitor firmware installations closely and implement measures for integrity verification to detect unauthorized updates.",
+            "technical": "Ensure robust validation mechanisms are in place for firmware updates, including cryptographic checks and logging of installation activities."
+          },
+          "graphRefs": {
+            "components": [
+              "component-cpu_main",
+              "component-store_fw"
+            ],
+            "assets": [
+              "asset-asset_fw"
+            ],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        },
+        {
+          "name": "Installation",
+          "description": "The attacker ensures that the malicious firmware is permanently installed and can operate persistently.",
+          "detections": [
+            "New persistent process or service created"
+          ],
+          "mitigations": [
+            "Implement secure boot mechanisms",
+            "Regularly audit device firmware and configurations"
+          ],
+          "preconditions": [
+            "Exploitation stage completed"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1547",
+              "title": "Boot or Logon Autostart Execution",
+              "url": "https://attack.mitre.org/techniques/T1547"
+            }
+          ],
+          "narrative": "The attacker modifies boot mechanisms to ensure their malicious code runs every time the device starts. They take steps to avoid detection, ensuring their control remains intact.",
+          "transition": "The successful installation of the malicious firmware allows the attacker to establish command and control over the device.",
+          "defenderPerspective": "Defenders should look for signs of unauthorized processes or changes that could indicate the installation of malicious firmware.",
+          "criticalMoment": "The moment the malicious firmware establishes persistence within the system, making removal more challenging.",
+          "temporal": {
+            "estimatedDuration": "Minutes",
+            "dwellTime": "Minutes",
+            "detectionWindow": "Immediately after installation",
+            "speedFactors": [
+              "depends on device restart",
+              "requires system checks"
+            ]
+          },
+          "impact": {
+            "riskScore": 9,
+            "impactTypes": [
+              "integrity",
+              "availability"
+            ],
+            "patientSafetyImpact": "Critical"
+          },
+          "abstraction": {
+            "executive": "Installation of malicious firmware can lead to sustained control over the device, directly threatening patient safety and device integrity.",
+            "operational": "Regularly audit device configurations and monitor for unauthorized changes to detect persistent threats.",
+            "technical": "Implement logging and monitoring to detect unauthorized installations and maintain integrity checks during device operation."
+          },
+          "graphRefs": {
+            "components": [
+              "component-cpu_main",
+              "component-store_fw"
+            ],
+            "assets": [
+              "asset-asset_fw"
+            ],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        },
+        {
+          "name": "Command and Control",
+          "description": "",
+          "notApplicableReason": "Attack is fully local; no external C2 infrastructure required.",
+          "detections": [],
+          "mitigations": [],
+          "preconditions": [],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [],
+          "graphRefs": {
+            "components": [
+              "component-store_fw",
+              "component-cpu_main"
+            ],
+            "assets": [],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        },
+        {
+          "name": "Actions on Objectives",
+          "description": "The attacker manipulates the device's functionality, potentially leading to incorrect operations or data manipulation.",
+          "detections": [
+            "Therapy parameter modification outside safe bounds",
+            "Unauthorized data exports detected"
+          ],
+          "mitigations": [
+            "Implement safety checks for device operations",
+            "Enable alerts for abnormal parameter settings"
+          ],
+          "preconditions": [
+            "Installation stage completed"
+          ],
+          "effects": [],
+          "confidence": "High",
+          "attckTechniques": [
+            {
+              "id": "T1485",
+              "title": "Data Destruction",
+              "url": "https://attack.mitre.org/techniques/T1485"
+            }
+          ],
+          "narrative": "With successful control over the device, the attacker begins manipulating the ventilation parameters, potentially altering patient safety measures. They can now also exfiltrate sensitive data at will.",
+          "transition": "This manipulation can lead to severe consequences for patients, making the attacker's objectives a matter of life and death.",
+          "defenderPerspective": "Monitor for unusual changes in operational parameters and data exports that could indicate unauthorized manipulations.",
+          "criticalMoment": "The moment the attacker alters critical operational parameters, leading to potential harm to patients.",
+          "temporal": {
+            "estimatedDuration": "Ongoing",
+            "dwellTime": "Indefinite",
+            "detectionWindow": "When unusual changes are detected",
+            "speedFactors": [
+              "depends on device state",
+              "requires monitoring tools"
+            ]
+          },
+          "impact": {
+            "riskScore": 10,
+            "impactTypes": [
+              "integrity",
+              "availability",
+              "safety"
+            ],
+            "patientSafetyImpact": "Critical"
+          },
+          "abstraction": {
+            "executive": "The attacker can manipulate device operations, posing a critical threat to patient safety and device integrity.",
+            "operational": "Continuous monitoring of device operations and alerts for abnormal settings are essential to safeguard against unauthorized actions.",
+            "technical": "Implement strict validation and logging of operational changes, focusing on critical parameters that directly impact patient safety."
+          },
+          "graphRefs": {
+            "components": [
+              "component-cpu_main",
+              "component-store_fw"
+            ],
+            "assets": [
+              "asset-asset_vent_cmds",
+              "asset-asset_sensordata"
+            ],
+            "dataFlows": [
+              "flow-f10"
+            ]
+          }
+        }
+      ],
+      "threatId": "TID-AI-005"
+    }
+  ]
+}

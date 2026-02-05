@@ -1,0 +1,5341 @@
+{
+  "components": [
+    {
+      "id": "ui_touch",
+      "name": "Touchscreen Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Clinician UI for adjusting ventilation parameters",
+      "assets": [],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "cpu_main",
+      "name": "Main CPU",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "ARM controller executing ventilation logic",
+      "assets": [
+        "asset_vent_cmds",
+        "asset_sensordata"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "mcu_sensor",
+      "name": "Sensor MCU",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "ARM Cortex-M4 sensor controller for airway pressure/flow",
+      "assets": [
+        "asset_sensordata"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "mcu_actuator",
+      "name": "Actuator MCU",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "STM32F4 actuator controller for valves/fan",
+      "assets": [
+        "asset_vent_cmds"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "gw_net",
+      "name": "Network Gateway",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles wired/WLAN telemetry and remote maintenance",
+      "assets": [
+        "asset_keys"
+      ],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "store_logs",
+      "name": "Log Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Internal log storage for telemetry and alarms",
+      "assets": [
+        "asset_patientdata"
+      ],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "store_cfg",
+      "name": "Configuration Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores ventilation modes and alarm thresholds",
+      "assets": [
+        "asset_config"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "store_fw",
+      "name": "Firmware Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores signed firmware images and signatures",
+      "assets": [
+        "asset_fw"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "port_usb",
+      "name": "USB Maintenance Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "USB interface for local firmware updates and log extraction",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "port_rs232",
+      "name": "RS-232 Maintenance Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Legacy console for maintenance",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "wlan_chip",
+      "name": "WLAN Module",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Wireless communication module (WPA3-Enterprise)",
+      "assets": [],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "lan_iface",
+      "name": "Ethernet Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Wired Ethernet interface to hospital LAN",
+      "assets": [],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "nurse",
+      "name": "Nurse",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "Clinician adjusting settings and reading alarms",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "patient",
+      "name": "Patient",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "Patient receiving ventilation therapy",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "hospital_it",
+      "name": "Hospital IT",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "Provides network, NTP, identity services",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "vendor_service",
+      "name": "Vendor Maintenance Service",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "Remote maintenance provider via VPN",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "regulatory_audit",
+      "name": "Regulatory Audit",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "Audit entity requiring log exports",
+      "assets": [],
+      "trustLevel": "Low"
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_vent_cmds",
+      "name": "Ventilation Commands",
+      "description": "Command channel for ventilation parameters",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-004",
+          "name": "Firmware Update Spoofing via USB"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Maintenance Port Spoofing via RS-232"
+        },
+        {
+          "id": "TID-AI-008",
+          "name": "Sensor Data Spoofing"
+        },
+        {
+          "id": "TID-AI-009",
+          "name": "Actuator Command Spoofing"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Firmware Store Spoofing"
+        },
+        {
+          "id": "TID-AI-012",
+          "name": "Firmware Tampering via USB"
+        },
+        {
+          "id": "TID-AI-013",
+          "name": "OTA Firmware Tampering via Vendor Service"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Command Injection via UI"
+        },
+        {
+          "id": "TID-AI-017",
+          "name": "Sensor Data Manipulation"
+        },
+        {
+          "id": "TID-AI-018",
+          "name": "Log Tampering"
+        },
+        {
+          "id": "TID-AI-019",
+          "name": "Remote Maintenance Command Injection"
+        },
+        {
+          "id": "TID-AI-020",
+          "name": "Configuration Tampering via USB"
+        },
+        {
+          "id": "TID-AI-021",
+          "name": "Wireless Command Injection via WLAN"
+        },
+        {
+          "id": "TID-AI-022",
+          "name": "Inadequate Device-Level Audit Logging"
+        },
+        {
+          "id": "TID-AI-023",
+          "name": "Unsynchronized Device Clock Leading to Ambiguous Audit Timestamps"
+        },
+        {
+          "id": "TID-AI-025",
+          "name": "Unsigned Configuration Changes Allowing Repudiation"
+        },
+        {
+          "id": "TID-AI-026",
+          "name": "Missing Audit Trail for Physical Maintenance Ports"
+        },
+        {
+          "id": "TID-AI-028",
+          "name": "Missing Sensor Data Logging"
+        },
+        {
+          "id": "TID-AI-029",
+          "name": "Missing Actuator Command Logging"
+        },
+        {
+          "id": "TID-AI-030",
+          "name": "Missing Alarm Event Logging"
+        },
+        {
+          "id": "TID-AI-033",
+          "name": "Missing UI Interaction Logging"
+        },
+        {
+          "id": "TID-AI-034",
+          "name": "Unsigned Configuration Change Logging"
+        },
+        {
+          "id": "TID-AI-035",
+          "name": "Missing Device State Change Logging"
+        },
+        {
+          "id": "TID-AI-038",
+          "name": "Unencrypted Telemetry Data Exposed via Network Gateway"
+        },
+        {
+          "id": "TID-AI-044",
+          "name": "CPU Exhaustion on Main CPU"
+        },
+        {
+          "id": "TID-AI-047",
+          "name": "CAN Bus Flooding causing Actuator Delay"
+        },
+        {
+          "id": "TID-AI-048",
+          "name": "Firmware Update Denial of Service"
+        },
+        {
+          "id": "TID-AI-050",
+          "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+        },
+        {
+          "id": "TID-AI-051",
+          "name": "RS‑232 Legacy Console Privilege Escalation via Weak Authentication"
+        },
+        {
+          "id": "TID-AI-054",
+          "name": "Configuration Store Manipulation via Unauthorized Access"
+        }
+      ]
+    },
+    {
+      "id": "asset_sensordata",
+      "name": "Sensor Data",
+      "description": "Airway pressure, flow, volume measurements",
+      "sensitivity": "Medium",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-004",
+          "name": "Firmware Update Spoofing via USB"
+        },
+        {
+          "id": "TID-AI-006",
+          "name": "Maintenance Port Spoofing via RS-232"
+        },
+        {
+          "id": "TID-AI-008",
+          "name": "Sensor Data Spoofing"
+        },
+        {
+          "id": "TID-AI-009",
+          "name": "Actuator Command Spoofing"
+        },
+        {
+          "id": "TID-AI-011",
+          "name": "Firmware Store Spoofing"
+        },
+        {
+          "id": "TID-AI-012",
+          "name": "Firmware Tampering via USB"
+        },
+        {
+          "id": "TID-AI-013",
+          "name": "OTA Firmware Tampering via Vendor Service"
+        },
+        {
+          "id": "TID-AI-016",
+          "name": "Command Injection via UI"
+        },
+        {
+          "id": "TID-AI-017",
+          "name": "Sensor Data Manipulation"
+        },
+        {
+          "id": "TID-AI-018",
+          "name": "Log Tampering"
+        },
+        {
+          "id": "TID-AI-019",
+          "name": "Remote Maintenance Command Injection"
+        },
+        {
+          "id": "TID-AI-020",
+          "name": "Configuration Tampering via USB"
+        },
+        {
+          "id": "TID-AI-021",
+          "name": "Wireless Command Injection via WLAN"
+        },
+        {
+          "id": "TID-AI-022",
+          "name": "Inadequate Device-Level Audit Logging"
+        },
+        {
+          "id": "TID-AI-023",
+          "name": "Unsynchronized Device Clock Leading to Ambiguous Audit Timestamps"
+        },
+        {
+          "id": "TID-AI-025",
+          "name": "Unsigned Configuration Changes Allowing Repudiation"
+        },
+        {
+          "id": "TID-AI-026",
+          "name": "Missing Audit Trail for Physical Maintenance Ports"
+        },
+        {
+          "id": "TID-AI-028",
+          "name": "Missing Sensor Data Logging"
+        },
+        {
+          "id": "TID-AI-029",
+          "name": "Missing Actuator Command Logging"
+        },
+        {
+          "id": "TID-AI-030",
+          "name": "Missing Alarm Event Logging"
+        },
+        {
+          "id": "TID-AI-033",
+          "name": "Missing UI Interaction Logging"
+        },
+        {
+          "id": "TID-AI-034",
+          "name": "Unsigned Configuration Change Logging"
+        },
+        {
+          "id": "TID-AI-035",
+          "name": "Missing Device State Change Logging"
+        },
+        {
+          "id": "TID-AI-038",
+          "name": "Unencrypted Telemetry Data Exposed via Network Gateway"
+        },
+        {
+          "id": "TID-AI-044",
+          "name": "CPU Exhaustion on Main CPU"
+        },
+        {
+          "id": "TID-AI-047",
+          "name": "CAN Bus Flooding causing Actuator Delay"
+        },
+        {
+          "id": "TID-AI-048",
+          "name": "Firmware Update Denial of Service"
+        },
+        {
+          "id": "TID-AI-050",
+          "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+        },
+        {
+          "id": "TID-AI-051",
+          "name": "RS‑232 Legacy Console Privilege Escalation via Weak Authentication"
+        },
+        {
+          "id": "TID-AI-054",
+          "name": "Configuration Store Manipulation via Unauthorized Access"
+        }
+      ]
+    },
+    {
+      "id": "asset_patientdata",
+      "name": "Patient Data",
+      "description": "PHI such as alarms, log excerpts",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-007",
+          "name": "Log Export Spoofing"
+        },
+        {
+          "id": "TID-AI-018",
+          "name": "Log Tampering"
+        },
+        {
+          "id": "TID-AI-022",
+          "name": "Inadequate Device-Level Audit Logging"
+        },
+        {
+          "id": "TID-AI-024",
+          "name": "Unprotected Log Export to Regulatory Audit"
+        },
+        {
+          "id": "TID-AI-030",
+          "name": "Missing Alarm Event Logging"
+        },
+        {
+          "id": "TID-AI-035",
+          "name": "Missing Device State Change Logging"
+        },
+        {
+          "id": "TID-AI-037",
+          "name": "Unverified Export of Audit Logs to Regulatory Audit"
+        },
+        {
+          "id": "TID-AI-039",
+          "name": "Log Extraction via USB Maintenance Port"
+        },
+        {
+          "id": "TID-AI-042",
+          "name": "Unencrypted Export of Audit Logs to Regulatory Audit"
+        },
+        {
+          "id": "TID-AI-049",
+          "name": "Log Store Disk Full"
+        }
+      ]
+    },
+    {
+      "id": "asset_fw",
+      "name": "Firmware Image",
+      "description": "Signed firmware packages stored in store_fw",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-011",
+          "name": "Firmware Store Spoofing"
+        },
+        {
+          "id": "TID-AI-012",
+          "name": "Firmware Tampering via USB"
+        },
+        {
+          "id": "TID-AI-013",
+          "name": "OTA Firmware Tampering via Vendor Service"
+        },
+        {
+          "id": "TID-AI-031",
+          "name": "Unsigned Firmware Updates Allowing Repudiation"
+        },
+        {
+          "id": "TID-AI-048",
+          "name": "Firmware Update Denial of Service"
+        },
+        {
+          "id": "TID-AI-050",
+          "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+        },
+        {
+          "id": "TID-AI-053",
+          "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+        },
+        {
+          "id": "TID-AI-004",
+          "name": "Firmware Update Spoofing via USB"
+        }
+      ]
+    },
+    {
+      "id": "asset_keys",
+      "name": "Device Keys",
+      "description": "Device certificates used by gw_net for TLS",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-001",
+          "name": "Device Identity Spoofing via Network Gateway"
+        },
+        {
+          "id": "TID-AI-002",
+          "name": "Vendor Maintenance Service Spoofing"
+        },
+        {
+          "id": "TID-AI-003",
+          "name": "Hospital IT Spoofing"
+        },
+        {
+          "id": "TID-AI-005",
+          "name": "Wireless Interface Spoofing"
+        },
+        {
+          "id": "TID-AI-010",
+          "name": "Ethernet Interface Spoofing"
+        },
+        {
+          "id": "TID-AI-013",
+          "name": "OTA Firmware Tampering via Vendor Service"
+        },
+        {
+          "id": "TID-AI-014",
+          "name": "Configuration Tampering via Vendor Service"
+        },
+        {
+          "id": "TID-AI-015",
+          "name": "Telemetry Data‑in‑Transit Tampering"
+        },
+        {
+          "id": "TID-AI-019",
+          "name": "Remote Maintenance Command Injection"
+        },
+        {
+          "id": "TID-AI-021",
+          "name": "Wireless Command Injection via WLAN"
+        },
+        {
+          "id": "TID-AI-023",
+          "name": "Unsynchronized Device Clock Leading to Ambiguous Audit Timestamps"
+        },
+        {
+          "id": "TID-AI-024",
+          "name": "Unprotected Log Export to Regulatory Audit"
+        },
+        {
+          "id": "TID-AI-027",
+          "name": "Missing Audit Trail for Remote Maintenance Commands"
+        },
+        {
+          "id": "TID-AI-031",
+          "name": "Unsigned Firmware Updates Allowing Repudiation"
+        },
+        {
+          "id": "TID-AI-032",
+          "name": "Missing Network Traffic Logging"
+        },
+        {
+          "id": "TID-AI-036",
+          "name": "Missing Vendor Service Interaction Logging"
+        },
+        {
+          "id": "TID-AI-038",
+          "name": "Unencrypted Telemetry Data Exposed via Network Gateway"
+        },
+        {
+          "id": "TID-AI-040",
+          "name": "Vendor Maintenance Command Injection Exposing Configuration"
+        },
+        {
+          "id": "TID-AI-041",
+          "name": "Configuration Store Exposure via Unsecured Interface"
+        },
+        {
+          "id": "TID-AI-043",
+          "name": "Device Keys Exposure via Network Gateway"
+        },
+        {
+          "id": "TID-AI-045",
+          "name": "Memory Exhaustion on Network Gateway"
+        },
+        {
+          "id": "TID-AI-046",
+          "name": "Wireless Jamming of WLAN Module"
+        },
+        {
+          "id": "TID-AI-052",
+          "name": "Network Gateway Remote Maintenance Privilege Escalation via Compromised VPN Certificates"
+        },
+        {
+          "id": "TID-AI-053",
+          "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+        },
+        {
+          "id": "TID-AI-055",
+          "name": "WLAN Module Misconfiguration Enabling Unauthorized Access"
+        },
+        {
+          "id": "TID-AI-056",
+          "name": "Vendor Service Account Privilege Escalation in Cloud Infrastructure"
+        }
+      ]
+    },
+    {
+      "id": "asset_config",
+      "name": "Configuration",
+      "description": "Ventilation modes, alarm thresholds stored in store_cfg",
+      "sensitivity": "High",
+      "endangeredByThreats": [
+        {
+          "id": "TID-AI-014",
+          "name": "Configuration Tampering via Vendor Service"
+        },
+        {
+          "id": "TID-AI-020",
+          "name": "Configuration Tampering via USB"
+        },
+        {
+          "id": "TID-AI-025",
+          "name": "Unsigned Configuration Changes Allowing Repudiation"
+        },
+        {
+          "id": "TID-AI-034",
+          "name": "Unsigned Configuration Change Logging"
+        },
+        {
+          "id": "TID-AI-041",
+          "name": "Configuration Store Exposure via Unsecured Interface"
+        },
+        {
+          "id": "TID-AI-054",
+          "name": "Configuration Store Manipulation via Unauthorized Access"
+        }
+      ]
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "f1",
+      "source": "nurse",
+      "destination": "ui_touch",
+      "description": "User input: ventilation parameters via touchscreen",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f2",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "Parameter updates sent to main CPU over internal SPI",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f3",
+      "source": "mcu_sensor",
+      "destination": "cpu_main",
+      "description": "Validated sensor measurements (pressure, flow) over I2C",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f4",
+      "source": "cpu_main",
+      "destination": "mcu_actuator",
+      "description": "Control commands for valves/fan over CAN bus",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f5",
+      "source": "cpu_main",
+      "destination": "gw_net",
+      "description": "Telemetry export (airway data, alarms) via IEEE 11073 SDC over TCP",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f6",
+      "source": "gw_net",
+      "destination": "hospital_it",
+      "description": "Telemetry and logs transmitted over TLS 1.3 to hospital IT",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f7",
+      "source": "vendor_service",
+      "destination": "gw_net",
+      "description": "Remote maintenance commands via VPN with certificate-based auth",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f8",
+      "source": "cpu_main",
+      "destination": "store_cfg",
+      "description": "Load/store configuration data (ventilation modes, thresholds)",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f9",
+      "source": "cpu_main",
+      "destination": "store_logs",
+      "description": "Write logs (telemetry, alarms) to internal log store",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f10",
+      "source": "port_usb",
+      "destination": "cpu_main",
+      "description": "Local firmware update package (signed) via USB",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f11",
+      "source": "port_rs232",
+      "destination": "cpu_main",
+      "description": "Legacy service console commands (authenticated) via RS-232",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f12",
+      "source": "wlan_chip",
+      "destination": "gw_net",
+      "description": "WLAN connectivity for telemetry (WPA3-Enterprise)",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f13",
+      "source": "lan_iface",
+      "destination": "gw_net",
+      "description": "Ethernet connectivity for telemetry",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f14",
+      "source": "patient",
+      "destination": "mcu_sensor",
+      "description": "Physiological input: airflow/pressure from patient to sensor",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f15",
+      "source": "store_logs",
+      "destination": "regulatory_audit",
+      "description": "Export of audit logs to regulatory audit entity",
+      "dataClassification": "Sensitive"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "tb_clinical_lan",
+      "name": "Clinical LAN",
+      "description": "Boundary between device and hospital clinical network",
+      "components": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ]
+    },
+    {
+      "id": "tb_device_core",
+      "name": "Device Core",
+      "description": "High-trust zone containing main CPU, sensor/actuator MCUs, and configuration/firmware stores",
+      "components": [
+        "cpu_main",
+        "mcu_sensor",
+        "mcu_actuator",
+        "store_cfg",
+        "store_fw"
+      ]
+    },
+    {
+      "id": "tb_user_interaction",
+      "name": "User Interaction Zone",
+      "description": "Bedside interaction between clinician, patient, and UI",
+      "components": [
+        "ui_touch",
+        "nurse",
+        "patient"
+      ]
+    },
+    {
+      "id": "tb_maintenance",
+      "name": "Maintenance Zone",
+      "description": "Low-trust area for physical and legacy maintenance interfaces",
+      "components": [
+        "port_usb",
+        "port_rs232",
+        "vendor_service"
+      ]
+    },
+    {
+      "id": "tb_logging",
+      "name": "Logging Zone",
+      "description": "Zone for log storage and audit export",
+      "components": [
+        "store_logs",
+        "regulatory_audit"
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "id": "TID-AI-001",
+      "name": "Device Identity Spoofing via Network Gateway",
+      "category": "Spoofing",
+      "description": "An attacker could forge the device’s TLS client certificate or MAC address to impersonate the device on the clinical LAN, allowing injection of malicious telemetry or commands to the gateway.",
+      "affectedComponents": [
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network-based attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Impersonating the device could cause false alarms or mislead clinicians, potentially leading to incorrect ventilator settings.",
+      "mitigationProposals": [
+        {
+          "text": "Use mutual TLS with certificate pinning for device-to-gateway communication.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement device attestation using hardware root-of-trust and verify firmware integrity before accepting telemetry.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy anomaly detection on telemetry to flag spoofed data.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-002",
+      "name": "Vendor Maintenance Service Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could forge the VPN client certificate or exploit weak authentication to impersonate the vendor maintenance service, sending malicious commands to the gateway.",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network-based attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Enforce mutual TLS with strong certificate validation for VPN connections.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement role-based access control for maintenance commands.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware-backed key storage for VPN certificates and monitor command integrity.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-003",
+      "name": "Hospital IT Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could impersonate the hospital IT system to send malicious telemetry or receive false data, potentially compromising device control or data integrity.",
+      "affectedComponents": [
+        "hospital_it",
+        "gw_net"
+      ],
+      "affectedDataFlows": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network-based attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Fake telemetry could mislead clinicians; malicious commands could alter device behavior.",
+      "mitigationProposals": [
+        {
+          "text": "Use mutual TLS with certificate pinning for gateway-to-hospital IT communication.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement message authentication codes (MAC) for telemetry.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy secure logging and audit trails with tamper-evident storage.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-004",
+      "name": "Firmware Update Spoofing via USB",
+      "category": "Spoofing",
+      "description": "An attacker could deliver a malicious firmware package via the USB maintenance port, forging the signature or bypassing signature verification, leading to compromised device firmware.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 7.0,
+        "exploitability": 0.9,
+        "severity": "High"
+      },
+      "cvssRationale": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "cwes": [
+        {
+          "id": "CWE-322",
+          "title": "Improper Verification of Cryptographic Signature"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised firmware can alter ventilator behavior, disabling safety features.",
+      "mitigationProposals": [
+        {
+          "text": "Enforce strict signature verification using hardware root-of-trust.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use secure boot with chain-of-trust for firmware updates.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement remote attestation of firmware integrity before execution.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-005",
+      "name": "Wireless Interface Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could impersonate the WLAN module or send spoofed packets over WPA3-Enterprise, injecting malicious commands or telemetry.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        }
+      ],
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network-based attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Spoofed wireless traffic could alter ventilator settings or disrupt data transmission.",
+      "mitigationProposals": [
+        {
+          "text": "Use WPA3-Enterprise with mutual authentication and strong password policies.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement MAC address filtering and device authentication.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy network intrusion detection to detect anomalous traffic.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-006",
+      "name": "Maintenance Port Spoofing via RS-232",
+      "category": "Spoofing",
+      "description": "An attacker could exploit weak authentication on the legacy RS-232 console to send malicious commands to the device.",
+      "affectedComponents": [
+        "port_rs232",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f11"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Local attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized console access could change device configuration or disable safety features.",
+      "mitigationProposals": [
+        {
+          "text": "Implement password-based authentication on RS-232 console.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use secure shell over serial with encryption.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy hardware access control to prevent unauthorized physical access.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-007",
+      "name": "Log Export Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could impersonate the regulatory audit entity to receive or inject false logs, compromising audit integrity.",
+      "affectedComponents": [
+        "regulatory_audit",
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f15"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network-based attack with low complexity, no privileges required, and minor impact on patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information"
+        },
+        {
+          "id": "CWE-532",
+          "title": "Information Exposure Through Log Files"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "False logs could lead to incorrect compliance reporting.",
+      "mitigationProposals": [
+        {
+          "text": "Use TLS for log export.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement digital signatures on log files.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use tamper-evident storage and audit trails.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-008",
+      "name": "Sensor Data Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could tamper with the sensor MCU to send false pressure/flow data to the main CPU, potentially causing incorrect ventilator settings.",
+      "affectedComponents": [
+        "mcu_sensor",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f3"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Internal attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        },
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "False sensor data can lead to over-ventilation or under-ventilation.",
+      "mitigationProposals": [
+        {
+          "text": "Use secure communication (I2C with authentication).",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement sensor data integrity checks.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy hardware-based sensor attestation.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-009",
+      "name": "Actuator Command Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could tamper with the actuator MCU to send false control commands to valves/fan, potentially disrupting ventilation.",
+      "affectedComponents": [
+        "mcu_actuator",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f4"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Internal attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        },
+        {
+          "id": "CWE-200",
+          "title": "Exposure of Sensitive Information"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Incorrect actuator commands can cause harmful airflow patterns.",
+      "mitigationProposals": [
+        {
+          "text": "Use secure CAN bus with authentication.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement command validation on actuator.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware-based attestation for actuator MCU.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-010",
+      "name": "Ethernet Interface Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could impersonate the LAN interface to send malicious telemetry or commands to the gateway.",
+      "affectedComponents": [
+        "lan_iface",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f13"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network-based attack with low complexity, no privileges required, and high impact on device control and patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-287",
+          "title": "Improper Authentication"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Spoofed Ethernet traffic could alter device behavior or disrupt data flow.",
+      "mitigationProposals": [
+        {
+          "text": "Use MAC filtering and port security.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement mutual TLS for gateway communication.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy network intrusion detection.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-011",
+      "name": "Firmware Store Spoofing",
+      "category": "Spoofing",
+      "description": "An attacker could replace firmware images in the firmware store with malicious ones, bypassing signature verification and compromising device operation.",
+      "affectedComponents": [
+        "store_fw",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Local attack with low complexity, no privileges required, and critical impact on device operation.",
+      "cwes": [
+        {
+          "id": "CWE-322",
+          "title": "Improper Verification of Cryptographic Signature"
+        },
+        {
+          "id": "CWE-522",
+          "title": "Weak Authentication"
+        },
+        {
+          "id": "CWE-610",
+          "title": "Trust Boundary Violation"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "mitigationProposals": [
+        {
+          "text": "Enforce strict signature verification using hardware root-of-trust.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use secure boot with chain-of-trust for firmware updates.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement remote attestation of firmware integrity before execution.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-012",
+      "name": "Firmware Tampering via USB",
+      "category": "Tampering",
+      "description": "An attacker with physical access to the device can connect a malicious USB drive to the USB Maintenance Port (port_usb) and deliver a signed firmware image that has been tampered with. The firmware is then written to the Firmware Store (store_fw) and executed by the Main CPU (cpu_main), potentially altering the ventilation logic or disabling safety checks.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main",
+        "store_fw"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 8.6,
+        "exploitability": 0.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Physical access is required; no user interaction or privileges needed; the firmware is a high‑sensitivity asset and its tampering can directly affect patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampered firmware can disable safety limits or alter ventilation parameters, leading to immediate harm to the patient.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure boot with chain‑of‑trust verification of firmware signatures",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware‑backed key storage and remote attestation to validate firmware integrity",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-013",
+      "name": "OTA Firmware Tampering via Vendor Service",
+      "category": "Tampering",
+      "description": "The Vendor Maintenance Service (vendor_service) communicates with the Network Gateway (gw_net) over a VPN. If an attacker compromises the vendor service or the VPN, they can push a malicious firmware image to the device, which is then stored in the Firmware Store (store_fw) and executed by the Main CPU (cpu_main).",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net",
+        "cpu_main",
+        "store_fw"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 9.4,
+        "exploitability": 2.8,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network‑based attack with low complexity; attacker needs vendor credentials but no local privileges; firmware is high‑sensitivity and tampering directly impacts patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-494",
+          "title": "Download of Code Without Integrity Check"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised OTA updates can introduce malicious logic that bypasses safety checks or modifies ventilation parameters, posing a direct risk to patient health.",
+      "mitigationProposals": [
+        {
+          "text": "Enforce mutual TLS and certificate‑based authentication for all vendor communications",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Validate firmware signatures and perform remote attestation before installation",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-014",
+      "name": "Configuration Tampering via Vendor Service",
+      "category": "Tampering",
+      "description": "An attacker who compromises the Vendor Maintenance Service can send commands that alter the Configuration Store (store_cfg) through the Network Gateway (gw_net). This changes ventilation modes or alarm thresholds, potentially allowing unsafe operating conditions.",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net",
+        "store_cfg"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 9.4,
+        "exploitability": 2.8,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network attack with low complexity; attacker needs vendor credentials; configuration changes are high‑sensitivity and can directly affect patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-330",
+          "title": "Use of Hard‑coded Cryptographic Key"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Altered configuration can set unsafe ventilation parameters or disable alarms, leading to patient harm.",
+      "mitigationProposals": [
+        {
+          "text": "Encrypt configuration data and enforce access control on the Configuration Store",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement integrity checks and audit logs for configuration changes",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-015",
+      "name": "Telemetry Data‑in‑Transit Tampering",
+      "category": "Tampering",
+      "description": "An attacker on the Clinical LAN can intercept the telemetry stream (f5) from the Main CPU to the Network Gateway or the TLS channel (f6) to Hospital IT. By modifying the data, they can mislead clinicians or hide critical alarms.",
+      "affectedComponents": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip",
+        "hospital_it"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 10.0,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network attack with low complexity; no privileges required; telemetry is high‑sensitivity and tampering can directly affect patient care.",
+      "cwes": [
+        {
+          "id": "CWE-311",
+          "title": "Missing Encryption of Sensitive Data"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampered telemetry can cause clinicians to make incorrect decisions or fail to detect patient distress, leading to serious harm.",
+      "mitigationProposals": [
+        {
+          "text": "Use TLS 1.3 with mutual authentication for all telemetry channels",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Add message authentication codes (MAC) and integrity checks to telemetry payloads",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-016",
+      "name": "Command Injection via UI",
+      "category": "Tampering",
+      "description": "An attacker who gains local access to the Touchscreen Interface (ui_touch) can inject malformed commands through the user input flow (f1) that are forwarded to the Main CPU (cpu_main) via f2. This can alter ventilation parameters or disable safety limits.",
+      "affectedComponents": [
+        "ui_touch",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f1",
+        "f2"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 9.4,
+        "exploitability": 2.5,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Local attack with low complexity; no privileges required; commands are high‑sensitivity and can directly affect patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-77",
+          "title": "Command Injection"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Injected commands can override safety limits or set unsafe ventilation parameters, posing a direct risk to the patient.",
+      "mitigationProposals": [
+        {
+          "text": "Validate and sanitize all user input before processing",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement sandboxing for command execution and enforce least‑privilege",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-017",
+      "name": "Sensor Data Manipulation",
+      "category": "Tampering",
+      "description": "An attacker with physical access to the sensor hardware can tamper with the pressure/flow sensor (mcu_sensor) or its I2C interface, causing the Main CPU (cpu_main) to receive incorrect sensor data (f14). This leads to incorrect ventilation control decisions.",
+      "affectedComponents": [
+        "mcu_sensor",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f14"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 8.6,
+        "exploitability": 0.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Physical attack with low complexity; no privileges needed; sensor data is high‑sensitivity and directly influences patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-330",
+          "title": "Use of Hard‑coded Cryptographic Key"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Manipulated sensor data can cause the device to deliver inappropriate ventilation, leading to immediate patient harm.",
+      "mitigationProposals": [
+        {
+          "text": "Implement sensor authentication and tamper‑detection mechanisms",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use redundant sensors and cross‑check data for consistency",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-018",
+      "name": "Log Tampering",
+      "category": "Tampering",
+      "description": "An attacker with local access to the device can modify the internal Log Store (store_logs) via the Main CPU (cpu_main) or export logs to the Regulatory Audit (regulatory_audit) (f15). This can hide evidence of tampering or misreport patient events.",
+      "affectedComponents": [
+        "store_logs",
+        "cpu_main",
+        "regulatory_audit"
+      ],
+      "affectedDataFlows": [
+        "f9",
+        "f15"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 9.4,
+        "exploitability": 2.5,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Local attack with low complexity; no privileges required; logs are high‑sensitivity but tampering primarily affects auditability rather than immediate patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-665",
+          "title": "Improper Restriction of Log File Size"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Tampered logs can conceal malicious activity, undermining regulatory compliance and hindering forensic investigations.",
+      "mitigationProposals": [
+        {
+          "text": "Use write‑once or append‑only log storage with integrity checks",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Cryptographically sign log entries and store hashes in a tamper‑evident ledger",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-019",
+      "name": "Remote Maintenance Command Injection",
+      "category": "Tampering",
+      "description": "An attacker who compromises the Vendor Maintenance Service (vendor_service) can send malicious commands over the VPN to the Network Gateway (gw_net). These commands are forwarded to the Main CPU (cpu_main) and can alter device behavior or disable safety features.",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 9.4,
+        "exploitability": 2.8,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network attack with low complexity; attacker needs vendor credentials; commands are high‑sensitivity and can directly affect patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-77",
+          "title": "Command Injection"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Injected commands can override safety limits or set unsafe ventilation parameters, posing a direct risk to the patient.",
+      "mitigationProposals": [
+        {
+          "text": "Enforce mutual TLS and strict authentication for all vendor communications",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Validate command payloads and implement rate limiting to detect anomalous activity",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-020",
+      "name": "Configuration Tampering via USB",
+      "category": "Tampering",
+      "description": "An attacker with physical access can use the USB Maintenance Port (port_usb) to write a malicious configuration file to the Configuration Store (store_cfg) via the Main CPU (cpu_main). This changes ventilation modes or alarm thresholds.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main",
+        "store_cfg"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 8.6,
+        "exploitability": 0.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Physical attack with low complexity; no privileges required; configuration is high‑sensitivity and can directly affect patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-330",
+          "title": "Use of Hard‑coded Cryptographic Key"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Altered configuration can set unsafe ventilation parameters or disable alarms, leading to patient harm.",
+      "mitigationProposals": [
+        {
+          "text": "Encrypt configuration data and enforce access control on the Configuration Store",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement integrity checks and audit logs for configuration changes",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-021",
+      "name": "Wireless Command Injection via WLAN",
+      "category": "Tampering",
+      "description": "An attacker on the Clinical LAN can inject malicious commands into the WLAN Module (wlan_chip) that are forwarded to the Network Gateway (gw_net) and then to the Main CPU (cpu_main). This can alter ventilation parameters or disable safety features.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H",
+        "baseScore": 10.0,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network attack with low complexity; no privileges required; commands are high‑sensitivity and can directly affect patient safety.",
+      "cwes": [
+        {
+          "id": "CWE-77",
+          "title": "Command Injection"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Injected wireless commands can override safety limits or set unsafe ventilation parameters, posing a direct risk to the patient.",
+      "mitigationProposals": [
+        {
+          "text": "Use WPA3‑Enterprise with mutual authentication for WLAN connectivity",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement network segmentation and intrusion detection to detect anomalous command traffic",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-022",
+      "name": "Inadequate Device-Level Audit Logging",
+      "category": "Repudiation",
+      "description": "Device logs (telemetry, alarms, configuration changes) are stored in an unprotected log store without tamper-evidence mechanisms, allowing an attacker or insider to delete or modify logs to deny or dispute actions performed on the device.",
+      "affectedComponents": [
+        "store_logs",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f9",
+        "f15"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can tamper logs; low complexity; no privileges required.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without tamper-resistant logs, clinicians and auditors cannot verify that ventilation parameters were set correctly or that alarms were triggered, leading to disputes over patient care and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure storage for logs with write‑once/read‑many (WORM) or use a tamper‑evident log file format.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Add cryptographic signatures to each log entry and maintain an append‑only log with hash chaining to detect tampering.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-023",
+      "name": "Unsynchronized Device Clock Leading to Ambiguous Audit Timestamps",
+      "category": "Repudiation",
+      "description": "Device clock is not synchronized with a trusted time source (e.g., NTP), causing log timestamps to drift and making it difficult to reconstruct event order during forensic analysis.",
+      "affectedComponents": [
+        "gw_net",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6",
+        "f9"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "High impact on audit integrity; network‑based time sync required; low complexity; no privileges required.",
+      "cwes": [
+        {
+          "id": "CWE-1126",
+          "title": "Improper Time Synchronization"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Disputed timestamps can lead to incorrect attribution of actions, undermining trust in audit evidence and complicating regulatory investigations.",
+      "mitigationProposals": [
+        {
+          "text": "Configure device to use NTP with secure authentication (e.g., NTP over TLS or authenticated NTP).",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement secure time synchronization using a trusted time source and embed time stamps in cryptographically signed audit logs.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-024",
+      "name": "Unprotected Log Export to Regulatory Audit",
+      "category": "Repudiation",
+      "description": "Audit logs are transmitted to the regulatory audit entity over TLS 1.3 but are not cryptographically signed or integrity‑protected, allowing tampering or replay attacks during transmission.",
+      "affectedComponents": [
+        "store_logs",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f15"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "High impact on audit integrity; network‑based attack; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "If logs are tampered during export, regulatory audits may be based on false evidence, leading to compliance failures.",
+      "mitigationProposals": [
+        {
+          "text": "Use TLS 1.3 for log export to ensure confidentiality and integrity.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Add digital signatures to log files and verify them at the audit endpoint; use hash chaining for log integrity.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-025",
+      "name": "Unsigned Configuration Changes Allowing Repudiation",
+      "category": "Repudiation",
+      "description": "Changes to configuration (ventilation modes, alarm thresholds) stored in store_cfg are not signed, making it possible for an attacker or insider to modify configuration without leaving verifiable evidence.",
+      "affectedComponents": [
+        "store_cfg",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on patient safety and audit integrity; local physical access can modify config; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        },
+        {
+          "id": "CWE-1225",
+          "title": "Improper Handling of Cryptographic Keys"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Undocumented configuration changes can lead to unsafe ventilation settings, compromising patient safety and creating disputes over care.",
+      "mitigationProposals": [
+        {
+          "text": "Store configuration changes in a secure, write‑once storage with access control.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Require cryptographic signatures for all configuration changes and maintain a signed audit log of configuration modifications.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-026",
+      "name": "Missing Audit Trail for Physical Maintenance Ports",
+      "category": "Repudiation",
+      "description": "USB and RS‑232 maintenance ports do not log access events, allowing an insider to perform firmware updates or log extraction without trace.",
+      "affectedComponents": [
+        "port_usb",
+        "port_rs232",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f11"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can tamper logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without logs of physical maintenance actions, it is impossible to verify firmware updates or data extraction, leading to disputes over device integrity.",
+      "mitigationProposals": [
+        {
+          "text": "Enable logging of all access events on USB and RS‑232 ports.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement secure authentication for maintenance ports and log authentication attempts with cryptographic signatures.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-027",
+      "name": "Missing Audit Trail for Remote Maintenance Commands",
+      "category": "Repudiation",
+      "description": "Remote maintenance commands received via vendor_service over VPN are not logged or are stored without integrity protection, allowing an attacker to deny having performed a command.",
+      "affectedComponents": [
+        "gw_net",
+        "vendor_service"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "High impact on audit integrity; network‑based attack; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "If remote maintenance actions are not logged, it is impossible to verify that vendor updates were performed, creating disputes over device state.",
+      "mitigationProposals": [
+        {
+          "text": "Log all remote maintenance commands with timestamps.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Cryptographically sign remote maintenance sessions and store signed logs.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-028",
+      "name": "Missing Sensor Data Logging",
+      "category": "Repudiation",
+      "description": "Sensor measurements (pressure, flow) are not logged, preventing forensic analysis of patient breathing patterns and making it difficult to verify that ventilation was delivered correctly.",
+      "affectedComponents": [
+        "mcu_sensor",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f3"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without sensor data logs, clinicians cannot verify that ventilation parameters were correctly applied, leading to disputes over patient care.",
+      "mitigationProposals": [
+        {
+          "text": "Enable logging of sensor data to internal log store.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Encrypt sensor data logs and use hash chaining to ensure tamper‑evidence.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-029",
+      "name": "Missing Actuator Command Logging",
+      "category": "Repudiation",
+      "description": "Control commands sent to valves/fan are not logged, preventing verification that the device executed the intended ventilation actions.",
+      "affectedComponents": [
+        "mcu_actuator",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f4"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without actuator command logs, it is impossible to confirm that the device performed the correct ventilation actions, leading to disputes over patient care.",
+      "mitigationProposals": [
+        {
+          "text": "Log all actuator commands to internal log store.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use cryptographic signatures for actuator command logs and hash chaining.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-030",
+      "name": "Missing Alarm Event Logging",
+      "category": "Repudiation",
+      "description": "Alarm events (e.g., high pressure, low flow) are not logged, making it difficult to determine if alarms were triggered and responded to.",
+      "affectedComponents": [
+        "cpu_main",
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without alarm logs, clinicians cannot verify that alarms were triggered and addressed, leading to disputes over patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Log all alarm events to internal log store.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Encrypt alarm logs and use hash chaining to detect tampering.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-031",
+      "name": "Unsigned Firmware Updates Allowing Repudiation",
+      "category": "Repudiation",
+      "description": "Firmware updates received via USB or network are not signed or logged, allowing an attacker to claim they did not perform a firmware update.",
+      "affectedComponents": [
+        "store_fw",
+        "port_usb",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f5"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on device behavior; local physical or network access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        },
+        {
+          "id": "CWE-1225",
+          "title": "Improper Handling of Cryptographic Keys"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without signed firmware updates, it is impossible to verify that the device firmware is authentic, leading to disputes over device integrity.",
+      "mitigationProposals": [
+        {
+          "text": "Store firmware images in a secure, write‑once storage.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Require cryptographic signatures for firmware updates and maintain signed audit logs of firmware changes.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-032",
+      "name": "Missing Network Traffic Logging",
+      "category": "Repudiation",
+      "description": "Telemetry and maintenance traffic over TCP/IP is not logged, making it impossible to verify that data was transmitted or received.",
+      "affectedComponents": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6",
+        "f7",
+        "f12",
+        "f13"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "High impact on audit integrity; network‑based attack; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without network traffic logs, it is impossible to verify that telemetry data was transmitted, leading to disputes over device performance.",
+      "mitigationProposals": [
+        {
+          "text": "Enable logging of network traffic metadata (e.g., packet counts, timestamps).",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use secure logging with cryptographic signatures for network traffic logs.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-033",
+      "name": "Missing UI Interaction Logging",
+      "category": "Repudiation",
+      "description": "Clinician interactions with the touchscreen interface are not logged, preventing verification that parameter changes were made by a clinician.",
+      "affectedComponents": [
+        "ui_touch",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f1",
+        "f2"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without UI logs, it is impossible to verify that a clinician performed parameter changes, leading to disputes over patient care.",
+      "mitigationProposals": [
+        {
+          "text": "Log all UI interactions to internal log store.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Encrypt UI logs and use hash chaining to detect tampering.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-034",
+      "name": "Unsigned Configuration Change Logging",
+      "category": "Repudiation",
+      "description": "Changes to configuration are stored without cryptographic signatures, allowing an attacker to deny having modified configuration.",
+      "affectedComponents": [
+        "store_cfg",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on patient safety; local physical access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without signed configuration logs, it is impossible to verify that configuration changes were legitimate, leading to disputes over patient care.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure storage for configuration changes.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Require cryptographic signatures for configuration changes and maintain signed audit logs.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-035",
+      "name": "Missing Device State Change Logging",
+      "category": "Repudiation",
+      "description": "Power cycles, resets, and firmware rollbacks are not logged, making it difficult to determine device state during incidents.",
+      "affectedComponents": [
+        "cpu_main",
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact on audit integrity; local physical access can modify logs; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without device state logs, it is impossible to reconstruct the device's operational history, leading to disputes over device behavior.",
+      "mitigationProposals": [
+        {
+          "text": "Log power cycles and resets to internal log store.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use cryptographic signatures for state change logs and hash chaining.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-036",
+      "name": "Missing Vendor Service Interaction Logging",
+      "category": "Repudiation",
+      "description": "Interactions with vendor maintenance service are not logged, preventing verification that vendor performed updates or diagnostics.",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "High impact on audit integrity; network‑based attack; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Without vendor service logs, it is impossible to verify that vendor performed maintenance, leading to disputes over device integrity.",
+      "mitigationProposals": [
+        {
+          "text": "Log all vendor service interactions with timestamps.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Cryptographically sign vendor service sessions and store signed logs.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-037",
+      "name": "Unverified Export of Audit Logs to Regulatory Audit",
+      "category": "Repudiation",
+      "description": "Audit logs exported to regulatory audit are not integrity‑protected, allowing tampering or omission during export.",
+      "affectedComponents": [
+        "store_logs",
+        "regulatory_audit"
+      ],
+      "affectedDataFlows": [
+        "f15"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "High impact on audit integrity; network‑based attack; low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-778",
+          "title": "Improper Logging"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "If audit logs are tampered during export, regulatory audits may be based on false evidence, leading to compliance failures.",
+      "mitigationProposals": [
+        {
+          "text": "Use TLS 1.3 for log export to ensure confidentiality and integrity.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Add digital signatures to log files and verify them at the audit endpoint; use hash chaining for log integrity.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-038",
+      "name": "Unencrypted Telemetry Data Exposed via Network Gateway",
+      "category": "Information Disclosure",
+      "description": "Telemetry data containing patient physiological measurements and alarms is transmitted from the device to the network gateway over plain TCP (IEEE 11073 SDC) without encryption, exposing PHI/PII to any adversary on the clinical LAN.",
+      "affectedComponents": [
+        "gw_net",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f5"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact due to PHI exposure, but low exploitation complexity.",
+      "cwes": [
+        {
+          "id": "CWE-200.4",
+          "title": "Unencrypted Sensitive Data in Transit"
+        },
+        {
+          "id": "CWE-200.10",
+          "title": "Sensitive Data in Telemetry"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Exposure of PHI via unencrypted telemetry can lead to privacy violations and regulatory non‑compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Encrypt telemetry data using TLS or DTLS before transmission.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement mutual authentication and integrity checks on the telemetry channel.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-039",
+      "name": "Log Extraction via USB Maintenance Port",
+      "category": "Information Disclosure",
+      "description": "An attacker with physical access to the USB maintenance port can read the internal log store containing PHI and telemetry, potentially exposing sensitive patient data.",
+      "affectedComponents": [
+        "port_usb",
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 5.1,
+        "exploitability": 0.9,
+        "severity": "Medium"
+      },
+      "cvssRationale": "Physical access required but high impact due to PHI exposure.",
+      "cwes": [
+        {
+          "id": "CWE-200.5",
+          "title": "Unencrypted Sensitive Data at Rest"
+        },
+        {
+          "id": "CWE-200.6",
+          "title": "Sensitive Data in Logs"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Physical access to the device could allow extraction of PHI from logs, violating privacy and regulatory requirements.",
+      "mitigationProposals": [
+        {
+          "text": "Restrict physical access to USB port; lock the port.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Encrypt log data at rest and enforce access controls; use secure key storage.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-040",
+      "name": "Vendor Maintenance Command Injection Exposing Configuration",
+      "category": "Information Disclosure",
+      "description": "If the VPN connection to the vendor maintenance service is compromised, an attacker could send commands to the device, potentially reading configuration or logs, exposing PHI.",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Minor",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact due to PHI exposure, low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-200.3",
+          "title": "Insecure Direct Object Reference"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromise of remote maintenance can lead to unauthorized configuration changes and PHI disclosure.",
+      "mitigationProposals": [
+        {
+          "text": "Implement strict authentication and authorization for remote maintenance commands.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use mutual TLS and certificate pinning for VPN; enforce least privilege; log all remote commands.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-041",
+      "name": "Configuration Store Exposure via Unsecured Interface",
+      "category": "Information Disclosure",
+      "description": "Configuration data containing PHI and device settings is stored in store_cfg and may be accessed via network or USB without encryption, allowing an attacker to read or modify device behavior.",
+      "affectedComponents": [
+        "store_cfg",
+        "gw_net",
+        "port_usb"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact due to PHI and device control.",
+      "cwes": [
+        {
+          "id": "CWE-200.7",
+          "title": "Sensitive Data in Configuration"
+        },
+        {
+          "id": "CWE-200.5",
+          "title": "Unencrypted Sensitive Data at Rest"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized modification of configuration can alter ventilation therapy, endangering patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Encrypt configuration data at rest; enforce access controls.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement secure key management; use hardware‑backed key storage; restrict network access to configuration store.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-042",
+      "name": "Unencrypted Export of Audit Logs to Regulatory Audit",
+      "category": "Information Disclosure",
+      "description": "Audit logs containing PHI are exported to regulatory audit over an unencrypted channel, exposing sensitive data to potential interception.",
+      "affectedComponents": [
+        "store_logs",
+        "regulatory_audit"
+      ],
+      "affectedDataFlows": [
+        "f15"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact due to PHI exposure, low complexity.",
+      "cwes": [
+        {
+          "id": "CWE-200.6",
+          "title": "Sensitive Data in Logs"
+        },
+        {
+          "id": "CWE-200.5",
+          "title": "Unencrypted Sensitive Data at Rest"
+        },
+        {
+          "id": "CWE-200.4",
+          "title": "Unencrypted Sensitive Data in Transit"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unencrypted log export can lead to privacy violations and regulatory non‑compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Encrypt logs before transmission; use TLS.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement secure key management; enforce access control; audit log export.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-043",
+      "name": "Device Keys Exposure via Network Gateway",
+      "category": "Information Disclosure",
+      "description": "Device keys used for TLS authentication are stored in store_keys and may be accessible via the network gateway, potentially allowing attackers to impersonate the device.",
+      "affectedComponents": [
+        "gw_net",
+        "store_keys"
+      ],
+      "affectedDataFlows": [],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "High impact due to device impersonation.",
+      "cwes": [
+        {
+          "id": "CWE-200.5",
+          "title": "Unencrypted Sensitive Data at Rest"
+        },
+        {
+          "id": "CWE-200.3",
+          "title": "Insecure Direct Object Reference"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromise of device keys can allow attackers to spoof device, leading to unauthorized control and PHI disclosure.",
+      "mitigationProposals": [
+        {
+          "text": "Store keys in secure hardware; restrict network access.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware‑backed key storage; enforce strict access controls; rotate keys.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-044",
+      "name": "CPU Exhaustion on Main CPU",
+      "category": "Denial of Service",
+      "description": "An attacker can flood the main CPU with malformed or excessive telemetry data or configuration updates, exhausting CPU cycles and memory, causing the ventilation control logic to become unresponsive. This can prevent timely adjustment of ventilation parameters and delay alarm generation, potentially leading to patient harm.",
+      "affectedComponents": [
+        "cpu_main",
+        "mcu_sensor",
+        "mcu_actuator"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6",
+        "f7",
+        "f8",
+        "f9"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "The attacker can send requests over the network without authentication, with low complexity, causing high availability impact on the device.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        },
+        {
+          "id": "CWE-770",
+          "title": "Maximum Resource Exhaustion"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Loss of ventilation control and delayed alarms can directly jeopardize patient safety and violate regulatory standards for medical device availability.",
+      "mitigationProposals": [
+        {
+          "text": "Implement input validation and size limits on incoming telemetry and configuration data.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy rate limiting and CPU usage quotas on the main CPU, with watchdog timers to reset the system if thresholds exceeded.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware-based watchdog and anomaly detection to detect abnormal CPU usage patterns and trigger safe mode.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-045",
+      "name": "Memory Exhaustion on Network Gateway",
+      "category": "Denial of Service",
+      "description": "An attacker can flood the gateway with excessive telemetry or log data, exhausting memory or disk space, causing the gateway to crash or become unresponsive. This disrupts telemetry transmission to hospital IT and remote maintenance, compromising monitoring and safety.",
+      "affectedComponents": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6",
+        "f7",
+        "f12",
+        "f13"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Network-based flooding of telemetry and logs can exhaust gateway resources, leading to high availability impact.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        },
+        {
+          "id": "CWE-770",
+          "title": "Maximum Resource Exhaustion"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Loss of telemetry and remote maintenance can delay detection of patient deterioration and hinder timely interventions.",
+      "mitigationProposals": [
+        {
+          "text": "Implement memory usage limits and disk quota for log storage on the gateway.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use backpressure mechanisms and queue size limits for telemetry streams, and monitor resource usage to trigger alerts or graceful degradation.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-046",
+      "name": "Wireless Jamming of WLAN Module",
+      "category": "Denial of Service",
+      "description": "An attacker can transmit interfering signals on the WLAN frequency, disrupting the wireless link used for telemetry and remote maintenance. This causes loss of real-time monitoring and may prevent the device from receiving critical updates or commands, endangering patient safety.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f12",
+        "f6",
+        "f7"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Jamming attacks can be performed over the air without authentication, causing high availability impact on wireless communication.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Interruption of wireless communication can lead to loss of patient monitoring and delayed response to alarms.",
+      "mitigationProposals": [
+        {
+          "text": "Use WPA3-Enterprise with robust authentication and frequency hopping.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement link quality monitoring and failover to wired Ethernet when wireless quality degrades.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy RF shielding and spectrum analysis to detect jamming attempts and trigger safe mode.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-047",
+      "name": "CAN Bus Flooding causing Actuator Delay",
+      "category": "Denial of Service",
+      "description": "An attacker can flood the CAN bus with excessive control messages, saturating the bus and delaying legitimate actuator commands. This can cause valve or fan control delays, leading to improper ventilation and patient harm.",
+      "affectedComponents": [
+        "mcu_actuator",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f4"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Flooding the CAN bus can be performed by a local attacker with low effort, causing high availability impact on actuator control.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Delayed actuator commands can result in inadequate ventilation, risking hypoxia or hypercapnia.",
+      "mitigationProposals": [
+        {
+          "text": "Implement message filtering and priority enforcement on the CAN bus.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use watchdog timers on actuator MCU to reset if no valid command received within a threshold.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy hardware-based bus arbitration and anomaly detection to detect flooding.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-048",
+      "name": "Firmware Update Denial of Service",
+      "category": "Denial of Service",
+      "description": "An attacker can send malformed or oversized firmware update packages via USB or network, causing the firmware update process to consume excessive CPU/memory or block the device. This can prevent normal operation and may lock the device in an unusable state.",
+      "affectedComponents": [
+        "cpu_main",
+        "store_fw",
+        "port_usb",
+        "port_rs232"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f11"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "An attacker can deliver malicious firmware updates over the network or USB, causing high availability impact on device operation.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        },
+        {
+          "id": "CWE-770",
+          "title": "Maximum Resource Exhaustion"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Device may become inoperable, preventing ventilation and exposing patient to risk.",
+      "mitigationProposals": [
+        {
+          "text": "Validate firmware package size and signature before installation.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement a separate secure bootloader that verifies firmware integrity and uses a rollback mechanism.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use hardware root of trust and secure update channel with mutual TLS and signed update manifests.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-049",
+      "name": "Log Store Disk Full",
+      "category": "Denial of Service",
+      "description": "An attacker can cause the device to generate excessive logs or tamper with log retention policies, filling the log store and preventing new logs from being written. This hampers auditability and may obscure critical alarms.",
+      "affectedComponents": [
+        "store_logs"
+      ],
+      "affectedDataFlows": [
+        "f9"
+      ],
+      "patientSafetyImpact": "Negligible",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.7,
+        "exploitability": 3.9,
+        "severity": "High"
+      },
+      "cvssRationale": "Excessive logging can be triggered by an attacker, causing high availability impact on log storage.",
+      "cwes": [
+        {
+          "id": "CWE-400",
+          "title": "Uncontrolled Resource Consumption"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Loss of logs can impede post-incident analysis and regulatory compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Set disk quota for log store and rotate logs.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Use log compression and archival to free space automatically.",
+          "level": "intermediate",
+          "aiGenerated": true
+        },
+        {
+          "text": "Deploy remote log aggregation with secure transmission to cloud for redundancy.",
+          "level": "leading",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_patientdata",
+          "name": "Patient Data"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-050",
+      "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection",
+      "category": "Elevation of Privilege",
+      "description": "An attacker with physical access to the device can connect to the USB maintenance port and transmit a signed firmware package that bypasses the device’s signature verification or uses a compromised signing key. This allows the attacker to install malicious firmware that runs with the highest privileges on the main CPU, enabling full control over ventilation parameters and sensor data.",
+      "affectedComponents": [
+        "port_usb",
+        "cpu_main",
+        "store_fw"
+      ],
+      "affectedDataFlows": [
+        "f10"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "Local physical access, low complexity, no user interaction, and high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        },
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        },
+        {
+          "id": "CWE-732",
+          "title": "Incorrect Permission Assignment for Critical Resource"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromise of device firmware can alter ventilation settings, leading to life‑threatening patient harm and regulatory non‑compliance.",
+      "mitigationProposals": [
+        {
+          "text": "Implement secure boot with signed firmware and hardware‑backed key storage to prevent unauthorized firmware installation.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Disable unused debug and maintenance interfaces or protect them with strong authentication and network segmentation.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-051",
+      "name": "RS‑232 Legacy Console Privilege Escalation via Weak Authentication",
+      "category": "Elevation of Privilege",
+      "description": "The legacy RS‑232 console allows maintenance commands to be sent to the main CPU. If the authentication mechanism is weak or misconfigured, an attacker can send privileged commands that modify configuration or firmware, gaining full control over the device.",
+      "affectedComponents": [
+        "port_rs232",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f11"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 8.6,
+        "exploitability": 2.5,
+        "severity": "High"
+      },
+      "cvssRationale": "Local physical or serial access, low complexity, no user interaction, high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        },
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized console access can alter ventilation parameters or disable safety alarms, posing immediate risk to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Enforce strong authentication and role‑based access control on the RS‑232 console.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Disable or physically secure the RS‑232 port in production environments.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-052",
+      "name": "Network Gateway Remote Maintenance Privilege Escalation via Compromised VPN Certificates",
+      "category": "Elevation of Privilege",
+      "description": "The network gateway accepts remote maintenance commands over VPN using certificate‑based authentication. If an attacker compromises a VPN certificate or exploits weak certificate validation, they can gain high‑privilege access to the gateway and, through it, to the device core, enabling firmware updates or configuration changes.",
+      "affectedComponents": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ],
+      "affectedDataFlows": [
+        "f5",
+        "f6",
+        "f7",
+        "f12",
+        "f13"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network‑based attack, low complexity, no user interaction, high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        },
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Remote compromise of the gateway can allow an attacker to alter ventilation settings or disable safety features, directly endangering patient health.",
+      "mitigationProposals": [
+        {
+          "text": "Implement mutual TLS with short‑lived certificates and enforce strict certificate validation on the gateway.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Apply network segmentation and firewall rules to restrict VPN access to trusted IP ranges.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-053",
+      "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment",
+      "category": "Elevation of Privilege",
+      "description": "If the private key used to sign firmware images is compromised, an attacker can generate valid firmware packages that the device will accept and install. This grants the attacker full control over the device’s operating system and embedded logic.",
+      "affectedComponents": [
+        "store_fw",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f10",
+        "f5"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Remote attacker can sign firmware, low complexity, no user interaction, high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        },
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised signing key enables deployment of malicious firmware that can alter ventilation behavior, posing a direct risk to patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Store signing keys in a hardware security module (HSM) or secure element with strict access controls.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement key rotation and continuous monitoring of signing key usage.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_fw",
+          "name": "Firmware Image"
+        },
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-054",
+      "name": "Configuration Store Manipulation via Unauthorized Access",
+      "category": "Elevation of Privilege",
+      "description": "The configuration store holds ventilation modes and alarm thresholds. If an attacker can read or write to this store without proper authorization (e.g., via IDOR or weak authentication), they can modify critical parameters, potentially disabling alarms or setting unsafe ventilation limits.",
+      "affectedComponents": [
+        "store_cfg",
+        "cpu_main"
+      ],
+      "affectedDataFlows": [
+        "f8"
+      ],
+      "patientSafetyImpact": "Serious",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network‑based attack with low complexity, no user interaction, high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        },
+        {
+          "id": "CWE-732",
+          "title": "Incorrect Permission Assignment for Critical Resource"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Unauthorized configuration changes can lead to unsafe ventilation settings, directly compromising patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Enforce strict role‑based access control on the configuration store and validate all write operations.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement audit logging for all configuration changes and monitor for anomalies.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_config",
+          "name": "Configuration"
+        },
+        {
+          "id": "asset_sensordata",
+          "name": "Sensor Data"
+        },
+        {
+          "id": "asset_vent_cmds",
+          "name": "Ventilation Commands"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-055",
+      "name": "WLAN Module Misconfiguration Enabling Unauthorized Access",
+      "category": "Elevation of Privilege",
+      "description": "The WLAN module uses WPA3‑Enterprise. If the configuration is incorrect (e.g., weak pre‑shared keys, misconfigured RADIUS server, or open SSID), an attacker can connect to the device’s network interface and send privileged commands to the gateway, enabling remote control of the device core.",
+      "affectedComponents": [
+        "wlan_chip",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f12"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Network attack with low complexity, no user interaction, high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromised WLAN access can allow an attacker to alter ventilation parameters or disable safety alarms, posing immediate risk to patient health.",
+      "mitigationProposals": [
+        {
+          "text": "Configure WPA3‑Enterprise with strong authentication and enforce strict network segmentation.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Regularly audit WLAN configuration and monitor for unauthorized connections.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    },
+    {
+      "id": "TID-AI-056",
+      "name": "Vendor Service Account Privilege Escalation in Cloud Infrastructure",
+      "category": "Elevation of Privilege",
+      "description": "The vendor maintenance service communicates with the gateway over VPN using service accounts. If these accounts are granted excessive privileges or are compromised, an attacker can issue remote commands that modify firmware, configuration, or logs, effectively gaining high‑level control over the device.",
+      "affectedComponents": [
+        "vendor_service",
+        "gw_net"
+      ],
+      "affectedDataFlows": [
+        "f7"
+      ],
+      "patientSafetyImpact": "Critical",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "baseScore": 9.3,
+        "exploitability": 3.9,
+        "severity": "Critical"
+      },
+      "cvssRationale": "Remote cloud‑based attack with low complexity, no user interaction, high impact on device integrity and availability.",
+      "cwes": [
+        {
+          "id": "CWE-284",
+          "title": "Improper Access Control"
+        },
+        {
+          "id": "CWE-269",
+          "title": "Improper Privilege Management"
+        }
+      ],
+      "linkedThreatIds": [],
+      "riskConsiderations": "Compromise of vendor service accounts can allow unauthorized firmware updates or configuration changes, directly endangering patient safety.",
+      "mitigationProposals": [
+        {
+          "text": "Apply the principle of least privilege to all vendor service accounts and enforce strict authentication.",
+          "level": "foundational",
+          "aiGenerated": true
+        },
+        {
+          "text": "Implement continuous monitoring and alerting for anomalous activity from vendor service accounts.",
+          "level": "intermediate",
+          "aiGenerated": true
+        }
+      ],
+      "aiGenerated": true,
+      "endangeredAssets": [
+        {
+          "id": "asset_keys",
+          "name": "Device Keys"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "enabled": true,
+    "iterations": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-077",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-093",
+            "newValue": [
+              {
+                "id": "asset_keys",
+                "name": "Device Keys"
+              },
+              {
+                "id": "asset_fw",
+                "name": "Firmware Image"
+              }
+            ],
+            "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-231",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-1254",
+            "newValue": [
+              {
+                "id": "TID-AI-011",
+                "name": "Firmware Store Spoofing"
+              },
+              {
+                "id": "TID-AI-012",
+                "name": "Firmware Tampering via USB"
+              },
+              {
+                "id": "TID-AI-013",
+                "name": "OTA Firmware Tampering via Vendor Service"
+              },
+              {
+                "id": "TID-AI-031",
+                "name": "Unsigned Firmware Updates Allowing Repudiation"
+              },
+              {
+                "id": "TID-AI-048",
+                "name": "Firmware Update Denial of Service"
+              },
+              {
+                "id": "TID-AI-050",
+                "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+              },
+              {
+                "id": "TID-AI-053",
+                "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+              },
+              {
+                "id": "TID-AI-004",
+                "name": "Firmware Update Spoofing via USB"
+              }
+            ],
+            "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-077",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-093",
+              "newValue": [
+                {
+                  "id": "asset_keys",
+                  "name": "Device Keys"
+                },
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-231",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-1254",
+              "newValue": [
+                {
+                  "id": "TID-AI-011",
+                  "name": "Firmware Store Spoofing"
+                },
+                {
+                  "id": "TID-AI-012",
+                  "name": "Firmware Tampering via USB"
+                },
+                {
+                  "id": "TID-AI-013",
+                  "name": "OTA Firmware Tampering via Vendor Service"
+                },
+                {
+                  "id": "TID-AI-031",
+                  "name": "Unsigned Firmware Updates Allowing Repudiation"
+                },
+                {
+                  "id": "TID-AI-048",
+                  "name": "Firmware Update Denial of Service"
+                },
+                {
+                  "id": "TID-AI-050",
+                  "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+                },
+                {
+                  "id": "TID-AI-053",
+                  "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+                },
+                {
+                  "id": "TID-AI-004",
+                  "name": "Firmware Update Spoofing via USB"
+                }
+              ],
+              "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction."
+        },
+        "patchBased": true,
+        "patchesApplied": 4,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-077",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-093",
+              "newValue": [
+                {
+                  "id": "asset_keys",
+                  "name": "Device Keys"
+                },
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-231",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-1254",
+              "newValue": [
+                {
+                  "id": "TID-AI-011",
+                  "name": "Firmware Store Spoofing"
+                },
+                {
+                  "id": "TID-AI-012",
+                  "name": "Firmware Tampering via USB"
+                },
+                {
+                  "id": "TID-AI-013",
+                  "name": "OTA Firmware Tampering via Vendor Service"
+                },
+                {
+                  "id": "TID-AI-031",
+                  "name": "Unsigned Firmware Updates Allowing Repudiation"
+                },
+                {
+                  "id": "TID-AI-048",
+                  "name": "Firmware Update Denial of Service"
+                },
+                {
+                  "id": "TID-AI-050",
+                  "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+                },
+                {
+                  "id": "TID-AI-053",
+                  "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+                },
+                {
+                  "id": "TID-AI-004",
+                  "name": "Firmware Update Spoofing via USB"
+                }
+              ],
+              "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-076",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-077",
+            "newValue": "Improper Verification of Cryptographic Signature",
+            "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-088",
+            "newValue": [
+              {
+                "id": "asset_fw",
+                "name": "Firmware Image"
+              }
+            ],
+            "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-037",
+            "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-076",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-077",
+              "newValue": "Improper Verification of Cryptographic Signature",
+              "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-088",
+              "newValue": [
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction."
+        },
+        "patchBased": true,
+        "patchesApplied": 4,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-076",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-077",
+              "newValue": "Improper Verification of Cryptographic Signature",
+              "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-088",
+              "newValue": [
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction."
+        }
+      },
+      {
+        "iteration": 3,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-072",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-037",
+            "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+            "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-048",
+            "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+            "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-072",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-048",
+              "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-004",
+              "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+            },
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-011",
+              "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+            }
+          ],
+          "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model."
+        },
+        "patchBased": true,
+        "patchesApplied": 3,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "modify",
+            "target": "category of threat TID-AI-004",
+            "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+          },
+          {
+            "action": "modify",
+            "target": "category of threat TID-AI-011",
+            "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-072",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-048",
+              "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-004",
+              "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+            },
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-011",
+              "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+            }
+          ],
+          "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model."
+        }
+      }
+    ],
+    "transcript": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-077",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-093",
+            "newValue": [
+              {
+                "id": "asset_keys",
+                "name": "Device Keys"
+              },
+              {
+                "id": "asset_fw",
+                "name": "Firmware Image"
+              }
+            ],
+            "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-231",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-1254",
+            "newValue": [
+              {
+                "id": "TID-AI-011",
+                "name": "Firmware Store Spoofing"
+              },
+              {
+                "id": "TID-AI-012",
+                "name": "Firmware Tampering via USB"
+              },
+              {
+                "id": "TID-AI-013",
+                "name": "OTA Firmware Tampering via Vendor Service"
+              },
+              {
+                "id": "TID-AI-031",
+                "name": "Unsigned Firmware Updates Allowing Repudiation"
+              },
+              {
+                "id": "TID-AI-048",
+                "name": "Firmware Update Denial of Service"
+              },
+              {
+                "id": "TID-AI-050",
+                "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+              },
+              {
+                "id": "TID-AI-053",
+                "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+              },
+              {
+                "id": "TID-AI-004",
+                "name": "Firmware Update Spoofing via USB"
+              }
+            ],
+            "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-077",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-093",
+              "newValue": [
+                {
+                  "id": "asset_keys",
+                  "name": "Device Keys"
+                },
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-231",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-1254",
+              "newValue": [
+                {
+                  "id": "TID-AI-011",
+                  "name": "Firmware Store Spoofing"
+                },
+                {
+                  "id": "TID-AI-012",
+                  "name": "Firmware Tampering via USB"
+                },
+                {
+                  "id": "TID-AI-013",
+                  "name": "OTA Firmware Tampering via Vendor Service"
+                },
+                {
+                  "id": "TID-AI-031",
+                  "name": "Unsigned Firmware Updates Allowing Repudiation"
+                },
+                {
+                  "id": "TID-AI-048",
+                  "name": "Firmware Update Denial of Service"
+                },
+                {
+                  "id": "TID-AI-050",
+                  "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+                },
+                {
+                  "id": "TID-AI-053",
+                  "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+                },
+                {
+                  "id": "TID-AI-004",
+                  "name": "Firmware Update Spoofing via USB"
+                }
+              ],
+              "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction."
+        },
+        "patchBased": true,
+        "patchesApplied": 4,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-077",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-093",
+              "newValue": [
+                {
+                  "id": "asset_keys",
+                  "name": "Device Keys"
+                },
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-231",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-1254",
+              "newValue": [
+                {
+                  "id": "TID-AI-011",
+                  "name": "Firmware Store Spoofing"
+                },
+                {
+                  "id": "TID-AI-012",
+                  "name": "Firmware Tampering via USB"
+                },
+                {
+                  "id": "TID-AI-013",
+                  "name": "OTA Firmware Tampering via Vendor Service"
+                },
+                {
+                  "id": "TID-AI-031",
+                  "name": "Unsigned Firmware Updates Allowing Repudiation"
+                },
+                {
+                  "id": "TID-AI-048",
+                  "name": "Firmware Update Denial of Service"
+                },
+                {
+                  "id": "TID-AI-050",
+                  "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+                },
+                {
+                  "id": "TID-AI-053",
+                  "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+                },
+                {
+                  "id": "TID-AI-004",
+                  "name": "Firmware Update Spoofing via USB"
+                }
+              ],
+              "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-076",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-077",
+            "newValue": "Improper Verification of Cryptographic Signature",
+            "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-088",
+            "newValue": [
+              {
+                "id": "asset_fw",
+                "name": "Firmware Image"
+              }
+            ],
+            "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-037",
+            "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-076",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-077",
+              "newValue": "Improper Verification of Cryptographic Signature",
+              "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-088",
+              "newValue": [
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction."
+        },
+        "patchBased": true,
+        "patchesApplied": 4,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-076",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-077",
+              "newValue": "Improper Verification of Cryptographic Signature",
+              "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-088",
+              "newValue": [
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction."
+        }
+      },
+      {
+        "iteration": 3,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-072",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-037",
+            "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+            "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-048",
+            "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+            "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-072",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-048",
+              "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-004",
+              "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+            },
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-011",
+              "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+            }
+          ],
+          "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model."
+        },
+        "patchBased": true,
+        "patchesApplied": 3,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "modify",
+            "target": "category of threat TID-AI-004",
+            "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+          },
+          {
+            "action": "modify",
+            "target": "category of threat TID-AI-011",
+            "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-072",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-048",
+              "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-004",
+              "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+            },
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-011",
+              "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+            }
+          ],
+          "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model."
+        }
+      }
+    ],
+    "history": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-077",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-093",
+            "newValue": [
+              {
+                "id": "asset_keys",
+                "name": "Device Keys"
+              },
+              {
+                "id": "asset_fw",
+                "name": "Firmware Image"
+              }
+            ],
+            "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-231",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-1254",
+            "newValue": [
+              {
+                "id": "TID-AI-011",
+                "name": "Firmware Store Spoofing"
+              },
+              {
+                "id": "TID-AI-012",
+                "name": "Firmware Tampering via USB"
+              },
+              {
+                "id": "TID-AI-013",
+                "name": "OTA Firmware Tampering via Vendor Service"
+              },
+              {
+                "id": "TID-AI-031",
+                "name": "Unsigned Firmware Updates Allowing Repudiation"
+              },
+              {
+                "id": "TID-AI-048",
+                "name": "Firmware Update Denial of Service"
+              },
+              {
+                "id": "TID-AI-050",
+                "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+              },
+              {
+                "id": "TID-AI-053",
+                "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+              },
+              {
+                "id": "TID-AI-004",
+                "name": "Firmware Update Spoofing via USB"
+              }
+            ],
+            "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-077",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-093",
+              "newValue": [
+                {
+                  "id": "asset_keys",
+                  "name": "Device Keys"
+                },
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-231",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-1254",
+              "newValue": [
+                {
+                  "id": "TID-AI-011",
+                  "name": "Firmware Store Spoofing"
+                },
+                {
+                  "id": "TID-AI-012",
+                  "name": "Firmware Tampering via USB"
+                },
+                {
+                  "id": "TID-AI-013",
+                  "name": "OTA Firmware Tampering via Vendor Service"
+                },
+                {
+                  "id": "TID-AI-031",
+                  "name": "Unsigned Firmware Updates Allowing Repudiation"
+                },
+                {
+                  "id": "TID-AI-048",
+                  "name": "Firmware Update Denial of Service"
+                },
+                {
+                  "id": "TID-AI-050",
+                  "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+                },
+                {
+                  "id": "TID-AI-053",
+                  "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+                },
+                {
+                  "id": "TID-AI-004",
+                  "name": "Firmware Update Spoofing via USB"
+                }
+              ],
+              "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction."
+        },
+        "patchBased": true,
+        "patchesApplied": 4,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-077",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-093",
+              "newValue": [
+                {
+                  "id": "asset_keys",
+                  "name": "Device Keys"
+                },
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Firmware Image asset should be listed as endangered by the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-231",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-1254",
+              "newValue": [
+                {
+                  "id": "TID-AI-011",
+                  "name": "Firmware Store Spoofing"
+                },
+                {
+                  "id": "TID-AI-012",
+                  "name": "Firmware Tampering via USB"
+                },
+                {
+                  "id": "TID-AI-013",
+                  "name": "OTA Firmware Tampering via Vendor Service"
+                },
+                {
+                  "id": "TID-AI-031",
+                  "name": "Unsigned Firmware Updates Allowing Repudiation"
+                },
+                {
+                  "id": "TID-AI-048",
+                  "name": "Firmware Update Denial of Service"
+                },
+                {
+                  "id": "TID-AI-050",
+                  "name": "USB Maintenance Port Privilege Escalation via Malicious Firmware Injection"
+                },
+                {
+                  "id": "TID-AI-053",
+                  "name": "Firmware Signing Key Compromise Leading to Unauthorized Firmware Deployment"
+                },
+                {
+                  "id": "TID-AI-004",
+                  "name": "Firmware Update Spoofing via USB"
+                }
+              ],
+              "issue": "Asset_fw missing reference to the Firmware Update Spoofing via USB threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The artefact contains accurate threat definitions but includes a few misclassifications and CVSS vector mismatches that need correction."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-076",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-077",
+            "newValue": "Improper Verification of Cryptographic Signature",
+            "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-088",
+            "newValue": [
+              {
+                "id": "asset_fw",
+                "name": "Firmware Image"
+              }
+            ],
+            "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-037",
+            "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-076",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-077",
+              "newValue": "Improper Verification of Cryptographic Signature",
+              "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-088",
+              "newValue": [
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction."
+        },
+        "patchBased": true,
+        "patchesApplied": 4,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-076",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-077",
+              "newValue": "Improper Verification of Cryptographic Signature",
+              "issue": "CWE title incorrectly contains a CVSS vector instead of the actual vulnerability description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-088",
+              "newValue": [
+                {
+                  "id": "asset_fw",
+                  "name": "Firmware Image"
+                }
+              ],
+              "issue": "Endangered assets incorrectly list sensor data and ventilation commands instead of the firmware image for the USB firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local RS‑232 maintenance port spoofing threat",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "Artifacts are largely comprehensive but contain a few critical inconsistencies in threat vectors, CWE titles, and asset references that need correction."
+        }
+      },
+      {
+        "iteration": 3,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-072",
+            "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-037",
+            "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+            "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-048",
+            "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+            "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-072",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-048",
+              "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-004",
+              "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+            },
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-011",
+              "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+            }
+          ],
+          "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model."
+        },
+        "patchBased": true,
+        "patchesApplied": 3,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "modify",
+            "target": "category of threat TID-AI-004",
+            "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+          },
+          {
+            "action": "modify",
+            "target": "category of threat TID-AI-011",
+            "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-072",
+              "newValue": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "issue": "CVSS vector incorrectly indicates a network attack (AV:N) for a local USB-based firmware spoofing threat",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-037",
+              "newValue": "Impersonating the vendor maintenance service could allow malicious commands to be sent to the device, potentially compromising device control and patient safety.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-048",
+              "newValue": "Replacing firmware images in the firmware store with malicious ones could bypass signature verification and compromise device operation.",
+              "issue": "RiskConsiderations field incorrectly contains a CVSS vector instead of a textual description",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-004",
+              "reason": "Threat 4 is a tampering activity (forging firmware signature) and should be classified as 'Tampering' rather than 'Spoofing'"
+            },
+            {
+              "action": "modify",
+              "target": "category of threat TID-AI-011",
+              "reason": "Threat 11 involves tampering with firmware images and should be classified as 'Tampering' rather than 'Spoofing'"
+            }
+          ],
+          "summary": "The artifact contains minor inconsistencies in CVSS vectors and risk descriptions but overall provides a comprehensive and accurate threat model."
+        }
+      }
+    ],
+    "iterationsCompleted": 3
+  },
+  "attackTrees": [],
+  "killChains": []
+}

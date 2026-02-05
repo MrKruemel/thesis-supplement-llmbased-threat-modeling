@@ -1,0 +1,1509 @@
+{
+  "components": [
+    {
+      "id": "ui_touch",
+      "name": "UI Touchscreen Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Touchscreen interface for clinician interaction; trust level: Medium.",
+      "assets": [
+        "asset_vent_cmds"
+      ],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "cpu_main",
+      "name": "Main ARM Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Executes ventilation logic; high trust level.",
+      "assets": [
+        "asset_vent_cmds",
+        "asset_sensordata",
+        "asset_patientdata",
+        "asset_config"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "mcu_sensor",
+      "name": "Sensor Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "ARM Cortex-M4 controller for sensors; high trust level.",
+      "assets": [
+        "asset_sensordata"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "mcu_actuator",
+      "name": "Actuator Controller",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "STM32F4 controller for valves/fan; high trust level.",
+      "assets": [
+        "asset_vent_cmds"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "gw_net",
+      "name": "Network Communication Gateway",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles network communication; medium trust level.",
+      "assets": [
+        "asset_keys"
+      ],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "store_logs",
+      "name": "Log Storage",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Internal storage for logs; medium trust level.",
+      "assets": [
+        "asset_patientdata"
+      ],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "store_cfg",
+      "name": "Configuration Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores configuration data including ventilation modes; high trust level.",
+      "assets": [
+        "asset_config"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "store_fw",
+      "name": "Firmware Store",
+      "type": "dataStore",
+      "dfdElementType": "dataStore",
+      "description": "Stores firmware images and signatures; high trust level.",
+      "assets": [
+        "asset_fw"
+      ],
+      "trustLevel": "High"
+    },
+    {
+      "id": "port_usb",
+      "name": "USB Maintenance Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "USB port for maintenance; low trust level.",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "port_rs232",
+      "name": "RS-232 Service Port",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Legacy service port; low trust level.",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "wlan_chip",
+      "name": "WLAN Communication Module",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles WLAN connectivity; medium trust level.",
+      "assets": [],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "lan_iface",
+      "name": "Ethernet Interface",
+      "type": "process",
+      "dfdElementType": "process",
+      "description": "Handles Ethernet connectivity; medium trust level.",
+      "assets": [],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "vendor_service",
+      "name": "Vendor Remote Maintenance Service",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "External service for remote maintenance; VPN access.",
+      "assets": [],
+      "trustLevel": "Low"
+    },
+    {
+      "id": "hospital_it",
+      "name": "Hospital IT Services",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "Provides network, NTP, identity services.",
+      "assets": [],
+      "trustLevel": "Medium"
+    },
+    {
+      "id": "regulatory_audit",
+      "name": "Regulatory Audit Entity",
+      "type": "externalEntity",
+      "dfdElementType": "externalEntity",
+      "description": "May require log exports for compliance.",
+      "assets": [],
+      "trustLevel": "Low"
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_vent_cmds",
+      "name": "Ventilation Commands",
+      "description": "Command channel for ventilation parameters; integrity: High, availability: High.",
+      "sensitivity": "High"
+    },
+    {
+      "id": "asset_sensordata",
+      "name": "Sensor Data",
+      "description": "Airway pressure, flow, volume data; medium confidentiality, high integrity.",
+      "sensitivity": "Medium"
+    },
+    {
+      "id": "asset_patientdata",
+      "name": "Patient Data",
+      "description": "PHI such as alarms, log excerpts; high confidentiality.",
+      "sensitivity": "High"
+    },
+    {
+      "id": "asset_fw",
+      "name": "Firmware",
+      "description": "Signed firmware packages; high integrity.",
+      "sensitivity": "High"
+    },
+    {
+      "id": "asset_keys",
+      "name": "Device Certificates",
+      "description": "Certificates used for TLS; high integrity, high confidentiality.",
+      "sensitivity": "High integrity, high confidentiality."
+    },
+    {
+      "id": "asset_config",
+      "name": "Configuration Data",
+      "description": "Ventilation modes, alarm thresholds; high integrity.",
+      "sensitivity": "High"
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "f1",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "User input: ventilation parameters from nurse to CPU.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f2",
+      "source": "ui_touch",
+      "destination": "cpu_main",
+      "description": "Parameter updates from UI to CPU.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f3",
+      "source": "mcu_sensor",
+      "destination": "cpu_main",
+      "description": "Validated sensor measurements to CPU.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f4",
+      "source": "cpu_main",
+      "destination": "mcu_actuator",
+      "description": "Control commands from CPU to actuator.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f5",
+      "source": "cpu_main",
+      "destination": "gw_net",
+      "description": "Telemetry export from CPU to gateway.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f6",
+      "source": "gw_net",
+      "destination": "hospital_it",
+      "description": "Telemetry and logs from gateway to hospital IT over TLS.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f7",
+      "source": "vendor_service",
+      "destination": "gw_net",
+      "description": "Remote maintenance data from vendor to gateway.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f8",
+      "source": "cpu_main",
+      "destination": "store_cfg",
+      "description": "Load/store configuration data.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f9",
+      "source": [
+        "store_cfg"
+      ],
+      "destination": [
+        "store_logs"
+      ],
+      "description": "Write logs to storage.",
+      "dataClassification": "Confidential"
+    },
+    {
+      "id": "f10",
+      "source": "port_usb",
+      "destination": "cpu_main",
+      "description": "Local firmware update package via USB.",
+      "dataClassification": "Restricted"
+    },
+    {
+      "id": "f11",
+      "source": "port_rs232",
+      "destination": [
+        {
+          "source": "port_rs232",
+          "destination": "gw_net",
+          "description": "Data transfer for maintenance activities via RS-232.",
+          "dataClassification": "Internal"
+        }
+      ],
+      "description": {
+        "source": "port_rs232",
+        "destination": "gw_net",
+        "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+        "dataClassification": "Internal"
+      },
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f12",
+      "source": "wlan_chip",
+      "destination": "gw_net",
+      "description": "WLAN connectivity data.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f13",
+      "source": "lan_iface",
+      "destination": "gw_net",
+      "description": "Ethernet connectivity data.",
+      "dataClassification": "Internal"
+    },
+    {
+      "id": "f14",
+      "source": "patient",
+      "destination": "mcu_sensor",
+      "description": "Physiological input from patient to sensor.",
+      "dataClassification": "Sensitive"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "tb_clinical_lan",
+      "name": "Clinical LAN Boundary",
+      "description": "Boundary for components connected to hospital clinical network.",
+      "components": [
+        "gw_net",
+        "lan_iface",
+        "wlan_chip"
+      ]
+    },
+    {
+      "id": "tb_device_core",
+      "name": "Device Core Boundary",
+      "description": "Internal high-trust zone for core device components.",
+      "components": [
+        "cpu_main",
+        "mcu_sensor",
+        "mcu_actuator",
+        "store_cfg",
+        "store_fw"
+      ]
+    },
+    {
+      "id": "tb_user_interaction",
+      "name": "User Interaction Boundary",
+      "description": "Boundary for bedside interaction zone.",
+      "components": [
+        "ui_touch"
+      ]
+    },
+    {
+      "id": "tb_maintenance",
+      "name": "Maintenance Boundary",
+      "description": "Boundary for maintenance access points.",
+      "components": [
+        "port_usb",
+        "port_rs232",
+        "vendor_service"
+      ]
+    },
+    {
+      "id": "tb_logging",
+      "name": "Logging Boundary",
+      "description": "Boundary for log storage and export.",
+      "components": [
+        "store_logs"
+      ]
+    }
+  ],
+  "threats": [],
+  "review": {
+    "enabled": true,
+    "iterations": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-004",
+            "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+            "issue": "Description includes redundant trust level information.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": [
+              "asset_vent_cmds"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-055",
+            "newValue": "RS-232 Service Port",
+            "issue": "Whitespace in component name, should be without leading space.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-132",
+            "newValue": "Remote maintenance data from vendor to gateway.",
+            "issue": "Description missing consistency with F-117 reference to VPN.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-148",
+            "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+            "issue": "Description should specify both integrity and availability levels explicitly.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-161",
+            "newValue": "High integrity, high confidentiality.",
+            "issue": "Description should match the sensitivity level specified.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-132",
+            "newValue": "Data transfer for maintenance activities via RS-232.",
+            "issue": "Description is vague, should specify data transfer details.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-123",
+            "newValue": [
+              "store_cfg"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-124",
+            "newValue": [
+              "store_logs"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+            "severity": "minor"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-004",
+              "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+              "issue": "Description includes redundant trust level information.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": [
+                "asset_vent_cmds"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-055",
+              "newValue": "RS-232 Service Port",
+              "issue": "Whitespace in component name, should be without leading space.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Remote maintenance data from vendor to gateway.",
+              "issue": "Description missing consistency with F-117 reference to VPN.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-148",
+              "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+              "issue": "Description should specify both integrity and availability levels explicitly.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Description should match the sensitivity level specified.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Data transfer for maintenance activities via RS-232.",
+              "issue": "Description is vague, should specify data transfer details.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-123",
+              "newValue": [
+                "store_cfg"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-124",
+              "newValue": [
+                "store_logs"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+              "severity": "minor"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "regulatory_audit",
+              "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+            }
+          ],
+          "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity."
+        },
+        "patchBased": true,
+        "patchesApplied": 9,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "rename",
+            "target": "regulatory_audit",
+            "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-004",
+              "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+              "issue": "Description includes redundant trust level information.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": [
+                "asset_vent_cmds"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-055",
+              "newValue": "RS-232 Service Port",
+              "issue": "Whitespace in component name, should be without leading space.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Remote maintenance data from vendor to gateway.",
+              "issue": "Description missing consistency with F-117 reference to VPN.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-148",
+              "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+              "issue": "Description should specify both integrity and availability levels explicitly.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Description should match the sensitivity level specified.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Data transfer for maintenance activities via RS-232.",
+              "issue": "Description is vague, should specify data transfer details.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-123",
+              "newValue": [
+                "store_cfg"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-124",
+              "newValue": [
+                "store_logs"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+              "severity": "minor"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "regulatory_audit",
+              "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+            }
+          ],
+          "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-132",
+            "newValue": [
+              {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Data transfer for maintenance activities via RS-232.",
+                "dataClassification": "Internal"
+              }
+            ],
+            "issue": "Data flow source and destination are swapped; description and classification mismatch",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-161",
+            "newValue": "High integrity, high confidentiality.",
+            "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-132",
+              "newValue": [
+                {
+                  "source": "port_rs232",
+                  "destination": "gw_net",
+                  "description": "Data transfer for maintenance activities via RS-232.",
+                  "dataClassification": "Internal"
+                }
+              ],
+              "issue": "Data flow source and destination are swapped; description and classification mismatch",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "components[14].name",
+              "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+            }
+          ],
+          "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions."
+        },
+        "patchBased": true,
+        "patchesApplied": 2,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "rename",
+            "target": "components[14].name",
+            "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-132",
+              "newValue": [
+                {
+                  "source": "port_rs232",
+                  "destination": "gw_net",
+                  "description": "Data transfer for maintenance activities via RS-232.",
+                  "dataClassification": "Internal"
+                }
+              ],
+              "issue": "Data flow source and destination are swapped; description and classification mismatch",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "components[14].name",
+              "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+            }
+          ],
+          "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions."
+        }
+      },
+      {
+        "iteration": 3,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-133",
+            "newValue": {
+              "source": "port_rs232",
+              "destination": "gw_net",
+              "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+              "dataClassification": "Internal"
+            },
+            "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-133",
+              "newValue": {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+                "dataClassification": "Internal"
+              },
+              "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities."
+        },
+        "patchBased": true,
+        "patchesApplied": 1,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-133",
+              "newValue": {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+                "dataClassification": "Internal"
+              },
+              "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities."
+        }
+      }
+    ],
+    "transcript": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-004",
+            "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+            "issue": "Description includes redundant trust level information.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": [
+              "asset_vent_cmds"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-055",
+            "newValue": "RS-232 Service Port",
+            "issue": "Whitespace in component name, should be without leading space.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-132",
+            "newValue": "Remote maintenance data from vendor to gateway.",
+            "issue": "Description missing consistency with F-117 reference to VPN.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-148",
+            "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+            "issue": "Description should specify both integrity and availability levels explicitly.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-161",
+            "newValue": "High integrity, high confidentiality.",
+            "issue": "Description should match the sensitivity level specified.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-132",
+            "newValue": "Data transfer for maintenance activities via RS-232.",
+            "issue": "Description is vague, should specify data transfer details.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-123",
+            "newValue": [
+              "store_cfg"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-124",
+            "newValue": [
+              "store_logs"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+            "severity": "minor"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-004",
+              "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+              "issue": "Description includes redundant trust level information.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": [
+                "asset_vent_cmds"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-055",
+              "newValue": "RS-232 Service Port",
+              "issue": "Whitespace in component name, should be without leading space.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Remote maintenance data from vendor to gateway.",
+              "issue": "Description missing consistency with F-117 reference to VPN.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-148",
+              "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+              "issue": "Description should specify both integrity and availability levels explicitly.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Description should match the sensitivity level specified.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Data transfer for maintenance activities via RS-232.",
+              "issue": "Description is vague, should specify data transfer details.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-123",
+              "newValue": [
+                "store_cfg"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-124",
+              "newValue": [
+                "store_logs"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+              "severity": "minor"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "regulatory_audit",
+              "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+            }
+          ],
+          "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity."
+        },
+        "patchBased": true,
+        "patchesApplied": 9,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "rename",
+            "target": "regulatory_audit",
+            "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-004",
+              "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+              "issue": "Description includes redundant trust level information.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": [
+                "asset_vent_cmds"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-055",
+              "newValue": "RS-232 Service Port",
+              "issue": "Whitespace in component name, should be without leading space.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Remote maintenance data from vendor to gateway.",
+              "issue": "Description missing consistency with F-117 reference to VPN.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-148",
+              "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+              "issue": "Description should specify both integrity and availability levels explicitly.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Description should match the sensitivity level specified.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Data transfer for maintenance activities via RS-232.",
+              "issue": "Description is vague, should specify data transfer details.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-123",
+              "newValue": [
+                "store_cfg"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-124",
+              "newValue": [
+                "store_logs"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+              "severity": "minor"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "regulatory_audit",
+              "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+            }
+          ],
+          "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-132",
+            "newValue": [
+              {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Data transfer for maintenance activities via RS-232.",
+                "dataClassification": "Internal"
+              }
+            ],
+            "issue": "Data flow source and destination are swapped; description and classification mismatch",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-161",
+            "newValue": "High integrity, high confidentiality.",
+            "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-132",
+              "newValue": [
+                {
+                  "source": "port_rs232",
+                  "destination": "gw_net",
+                  "description": "Data transfer for maintenance activities via RS-232.",
+                  "dataClassification": "Internal"
+                }
+              ],
+              "issue": "Data flow source and destination are swapped; description and classification mismatch",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "components[14].name",
+              "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+            }
+          ],
+          "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions."
+        },
+        "patchBased": true,
+        "patchesApplied": 2,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "rename",
+            "target": "components[14].name",
+            "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-132",
+              "newValue": [
+                {
+                  "source": "port_rs232",
+                  "destination": "gw_net",
+                  "description": "Data transfer for maintenance activities via RS-232.",
+                  "dataClassification": "Internal"
+                }
+              ],
+              "issue": "Data flow source and destination are swapped; description and classification mismatch",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "components[14].name",
+              "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+            }
+          ],
+          "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions."
+        }
+      },
+      {
+        "iteration": 3,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-133",
+            "newValue": {
+              "source": "port_rs232",
+              "destination": "gw_net",
+              "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+              "dataClassification": "Internal"
+            },
+            "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-133",
+              "newValue": {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+                "dataClassification": "Internal"
+              },
+              "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities."
+        },
+        "patchBased": true,
+        "patchesApplied": 1,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-133",
+              "newValue": {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+                "dataClassification": "Internal"
+              },
+              "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities."
+        }
+      }
+    ],
+    "history": [
+      {
+        "iteration": 1,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-004",
+            "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+            "issue": "Description includes redundant trust level information.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-005",
+            "newValue": [
+              "asset_vent_cmds"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-055",
+            "newValue": "RS-232 Service Port",
+            "issue": "Whitespace in component name, should be without leading space.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-132",
+            "newValue": "Remote maintenance data from vendor to gateway.",
+            "issue": "Description missing consistency with F-117 reference to VPN.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-148",
+            "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+            "issue": "Description should specify both integrity and availability levels explicitly.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-161",
+            "newValue": "High integrity, high confidentiality.",
+            "issue": "Description should match the sensitivity level specified.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-132",
+            "newValue": "Data transfer for maintenance activities via RS-232.",
+            "issue": "Description is vague, should specify data transfer details.",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-123",
+            "newValue": [
+              "store_cfg"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+            "severity": "minor"
+          },
+          {
+            "fieldId": "F-124",
+            "newValue": [
+              "store_logs"
+            ],
+            "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+            "severity": "minor"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-004",
+              "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+              "issue": "Description includes redundant trust level information.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": [
+                "asset_vent_cmds"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-055",
+              "newValue": "RS-232 Service Port",
+              "issue": "Whitespace in component name, should be without leading space.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Remote maintenance data from vendor to gateway.",
+              "issue": "Description missing consistency with F-117 reference to VPN.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-148",
+              "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+              "issue": "Description should specify both integrity and availability levels explicitly.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Description should match the sensitivity level specified.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Data transfer for maintenance activities via RS-232.",
+              "issue": "Description is vague, should specify data transfer details.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-123",
+              "newValue": [
+                "store_cfg"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-124",
+              "newValue": [
+                "store_logs"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+              "severity": "minor"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "regulatory_audit",
+              "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+            }
+          ],
+          "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity."
+        },
+        "patchBased": true,
+        "patchesApplied": 9,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "rename",
+            "target": "regulatory_audit",
+            "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-004",
+              "newValue": "Touchscreen interface for clinician interaction; trust level: Medium.",
+              "issue": "Description includes redundant trust level information.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-005",
+              "newValue": [
+                "asset_vent_cmds"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['asset_vent_cmds'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-055",
+              "newValue": "RS-232 Service Port",
+              "issue": "Whitespace in component name, should be without leading space.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Remote maintenance data from vendor to gateway.",
+              "issue": "Description missing consistency with F-117 reference to VPN.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-148",
+              "newValue": "Command channel for ventilation parameters; integrity: High, availability: High.",
+              "issue": "Description should specify both integrity and availability levels explicitly.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Description should match the sensitivity level specified.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-132",
+              "newValue": "Data transfer for maintenance activities via RS-232.",
+              "issue": "Description is vague, should specify data transfer details.",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-123",
+              "newValue": [
+                "store_cfg"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_cfg'].",
+              "severity": "minor"
+            },
+            {
+              "fieldId": "F-124",
+              "newValue": [
+                "store_logs"
+              ],
+              "issue": "Array should be consistent with ID reference, i.e., just ['store_logs'].",
+              "severity": "minor"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "regulatory_audit",
+              "reason": "Rename to 'regulatory_audit_entity' for consistency with other external entities."
+            }
+          ],
+          "summary": "The DFD architecture model is mostly accurate but requires minor corrections for consistency and clarity."
+        }
+      },
+      {
+        "iteration": 2,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-132",
+            "newValue": [
+              {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Data transfer for maintenance activities via RS-232.",
+                "dataClassification": "Internal"
+              }
+            ],
+            "issue": "Data flow source and destination are swapped; description and classification mismatch",
+            "severity": "major"
+          },
+          {
+            "fieldId": "F-161",
+            "newValue": "High integrity, high confidentiality.",
+            "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-132",
+              "newValue": [
+                {
+                  "source": "port_rs232",
+                  "destination": "gw_net",
+                  "description": "Data transfer for maintenance activities via RS-232.",
+                  "dataClassification": "Internal"
+                }
+              ],
+              "issue": "Data flow source and destination are swapped; description and classification mismatch",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "components[14].name",
+              "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+            }
+          ],
+          "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions."
+        },
+        "patchBased": true,
+        "patchesApplied": 2,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [
+          {
+            "action": "rename",
+            "target": "components[14].name",
+            "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+          }
+        ],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-132",
+              "newValue": [
+                {
+                  "source": "port_rs232",
+                  "destination": "gw_net",
+                  "description": "Data transfer for maintenance activities via RS-232.",
+                  "dataClassification": "Internal"
+                }
+              ],
+              "issue": "Data flow source and destination are swapped; description and classification mismatch",
+              "severity": "major"
+            },
+            {
+              "fieldId": "F-161",
+              "newValue": "High integrity, high confidentiality.",
+              "issue": "Sensitivity description should be consistent with the sensitivity level specified.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [
+            {
+              "action": "rename",
+              "target": "components[14].name",
+              "reason": "Rename 'Regulatory Audit Entity' to 'Regulatory Audit Entity' for consistency with resolved structural suggestion"
+            }
+          ],
+          "summary": "The DFD architecture model has critical issues that need resolution, particularly with data flow descriptions and consistency in asset descriptions."
+        }
+      },
+      {
+        "iteration": 3,
+        "feedback": [],
+        "patches": [
+          {
+            "fieldId": "F-133",
+            "newValue": {
+              "source": "port_rs232",
+              "destination": "gw_net",
+              "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+              "dataClassification": "Internal"
+            },
+            "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+            "severity": "major"
+          }
+        ],
+        "changed": true,
+        "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities.",
+        "phaseA": {
+          "patches": [
+            {
+              "fieldId": "F-133",
+              "newValue": {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+                "dataClassification": "Internal"
+              },
+              "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities."
+        },
+        "patchBased": true,
+        "patchesApplied": 1,
+        "patchesSkipped": 0,
+        "structuralSuggestions": [],
+        "raw": {
+          "patches": [
+            {
+              "fieldId": "F-133",
+              "newValue": {
+                "source": "port_rs232",
+                "destination": "gw_net",
+                "description": "Legacy service console data transfer via RS-232, potentially accessed over VPN for remote maintenance.",
+                "dataClassification": "Internal"
+              },
+              "issue": "Description missing consistency with F-117 reference to VPN and needs to specify data transfer details.",
+              "severity": "major"
+            }
+          ],
+          "structuralSuggestions": [],
+          "summary": "The DFD architecture model is mostly consistent, but requires clarification in data flow descriptions for VPN-related activities."
+        }
+      }
+    ],
+    "iterationsCompleted": 3
+  },
+  "attackTrees": [],
+  "killChains": []
+}
